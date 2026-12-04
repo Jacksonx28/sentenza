@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en" data-palette="oxblood" data-mode="light" data-type="software">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The docket · Sentenza</title>
+<meta name="description" content="Every market created through Sentenza, with its resolution state: trading, in its dispute window, disputed, or settled with a public case file.">
+<meta name="page-type" content="software">
+<meta name="site-kind" content="software">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%236E1423'/%3E%3Ctext x='16' y='23' font-family='Georgia' font-size='19' fill='%23FFF6EC' text-anchor='middle'%3ES%3C/text%3E%3C/svg%3E">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Sentenza">
+<meta property="og:title" content="The docket · Sentenza">
+<meta property="og:description" content="Markets created through Sentenza, each carrying the Sentenza resolver as its authority and a public resolution state.">
+<meta property="og:url" content="https://sentenza.vercel.app/markets.html">
+<meta property="og:image" content="https://sentenza.vercel.app/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Sentenza wordmark with the line: A result is only a claim until the window closes.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="The docket · Sentenza">
+<meta name="twitter:description" content="Markets created through Sentenza, each carrying the Sentenza resolver as its authority and a public resolution state.">
+<meta name="twitter:image" content="https://sentenza.vercel.app/og.png">
+<meta name="twitter:image:alt" content="Sentenza wordmark with the line: A result is only a claim until the window closes.">
+<script>(function(){try{var p=localStorage.getItem("sentenza-palette")||"oxblood";var m=localStorage.getItem("sentenza-mode")||"light";document.documentElement.dataset.palette=p;document.documentElement.dataset.mode=m;}catch(e){}})();</script>
+<link rel="stylesheet" href="assets/fonts.css">
+<link rel="stylesheet" href="assets/fontawesome/css/all.min.css">
+<link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+<div class="jurisdiction"><div class="wrap"><span>Solana devnet</span><span>Amounts in mUSDC (mock USDC)</span></div></div>
+<header class="site-header">
+  <div class="wrap header-in">
+    <a class="logo" href="index.html"><span class="logo-mark" aria-hidden="true"><i class="fa-solid fa-scale-balanced"></i></span>Sentenza</a>
+    <nav class="main-nav" aria-label="Main">
+      <a href="markets.html" aria-current="page">Markets</a>
+      <a href="how.html">How it works</a>
+      <a href="case.html">Cases</a>
+      <a href="create.html">Create a market</a>
+    </nav>
+    <div class="header-tools">
+      <div class="palette-switch" role="group" aria-label="Colour direction">
+        <span class="ps-label">Colour</span>
+        <button class="swatch" data-set-palette="parchment" aria-pressed="false" aria-label="Ink and Parchment" title="Ink and Parchment"></button>
+        <button class="swatch" data-set-palette="oxblood" aria-pressed="true" aria-label="Oxblood Court" title="Oxblood Court"></button>
+        <button class="swatch" data-set-palette="indigo" aria-pressed="false" aria-label="Indigo Docket" title="Indigo Docket"></button>
+      </div>
+      <button class="mode-toggle" data-mode-toggle aria-label="Toggle dark mode">
+        <i class="fa-solid fa-moon icon-moon" aria-hidden="true"></i>
+        <i class="fa-solid fa-sun icon-sun" aria-hidden="true"></i>
+      </button>
+      <a class="btn btn-primary btn-sm header-cta" href="create.html">Open a market</a>
+    </div>
+  </div>
+  <nav class="nav-row" aria-label="Main"><div class="wrap">
+    <a href="markets.html" aria-current="page">Markets</a>
+    <a href="how.html">How it works</a>
+    <a href="case.html">Cases</a>
+    <a href="create.html">Create a market</a>
+  </div></nav>
+</header>
+
+<main>
+  <div class="wrap page-head">
+    <h1>The docket</h1>
+    <p class="lede">Every market created through Sentenza carries the Sentenza resolver as its resolution authority. Each entry below ends with the next thing that happens to that market.</p>
+  </div>
+
+  <section style="padding-top:2.2rem" aria-label="Markets by state">
+    <div class="wrap">
+      <div class="tabs" role="group" aria-label="Filter markets by state">
+        <button class="tab" data-filter="all" aria-pressed="true">All<span class="n">6</span></button>
+        <button class="tab" data-filter="trading" aria-pressed="false">Trading<span class="n">2</span></button>
+        <button class="tab" data-filter="window" aria-pressed="false">In window<span class="n">1</span></button>
+        <button class="tab" data-filter="disputed" aria-pressed="false">Disputed<span class="n">1</span></button>
+        <button class="tab" data-filter="settled" aria-pressed="false">Settled<span class="n">2</span></button>
+      </div>
+
+      <div class="docket" style="border-top:none">
+        <a class="drow" href="market.html" data-status="disputed">
+          <div class="drow-top"><span class="drow-no">Case SZ-1051 · Price market · Volume 18,240 mUSDC</span><span class="stamp stamp-disputed"><i class="fa-solid fa-gavel" aria-hidden="true"></i> Disputed</span></div>
+          <h3>Will SOL close above $140 on 5 Dec, 14:00 UTC?</h3>
+          <div class="pbar">
+            <div class="pbar-labels"><span>YES 68¢</span><span class="pl-no">NO 32¢</span></div>
+            <div class="pbar-track" role="img" aria-label="Final trading prices: YES 68 cents, NO 32 cents"><div class="pb-yes" style="width:68%"></div><div class="pb-no" style="width:32%"></div></div>
+          </div>
+          <p class="next"><i class="fa-solid fa-clock" aria-hidden="true"></i><span><strong>Window closes in <span data-countdown-min="47">47m 00s</span>.</strong> Proposal on record: NO, against a Pyth print that settles YES, with 500 mUSDC bonded on each side. The panel rules when the window closes.</span></p>
+        </a>
+
+        <a class="drow" href="market.html" data-status="window">
+          <div class="drow-top"><span class="drow-no">Case SZ-1049 · Price market · Volume 22,480 mUSDC</span><span class="stamp stamp-window"><i class="fa-solid fa-clock" aria-hidden="true"></i> In window</span></div>
+          <h3>Will BTC close above $93,500 on 5 Dec, 16:00 UTC?</h3>
+          <div class="pbar">
+            <div class="pbar-labels"><span>YES 57¢</span><span class="pl-no">NO 43¢</span></div>
+            <div class="pbar-track" role="img" aria-label="Final trading prices: YES 57 cents, NO 43 cents"><div class="pb-yes" style="width:57%"></div><div class="pb-no" style="width:43%"></div></div>
+          </div>
+          <p class="next"><i class="fa-solid fa-clock" aria-hidden="true"></i><span><strong>Window closes in <span data-countdown-min="132">2h 12m 00s</span>.</strong> Proposal on record: YES, with a 600 mUSDC bond. It settles YES when the window closes, unless someone matches the bond.</span></p>
+        </a>
+
+        <a class="drow" href="market.html" data-status="trading">
+          <div class="drow-top"><span class="drow-no">Case SZ-1055 · Price market · Volume 9,610 mUSDC</span><span class="stamp stamp-trading"><i class="fa-solid fa-chart-line" aria-hidden="true"></i> Trading</span></div>
+          <h3>Will SOL close above $150 on 6 Dec, 14:00 UTC?</h3>
+          <div class="pbar">
+            <div class="pbar-labels"><span>YES 41¢</span><span class="pl-no">NO 59¢</span></div>
+            <div class="pbar-track" role="img" aria-label="Current prices: YES 41 cents, NO 59 cents"><div class="pb-yes" style="width:41%"></div><div class="pb-no" style="width:59%"></div></div>
+          </div>
+          <p class="next"><i class="fa-solid fa-chart-line" aria-hidden="true"></i><span><strong>Trading ends 6 Dec, 14:00 UTC.</strong> Pyth prints $144.02 now, $5.98 under the $150 strike.</span></p>
+        </a>
+
+        <a class="drow" href="market.html" data-status="trading">
+          <div class="drow-top"><span class="drow-no">Case SZ-1056 · Price market · Volume 6,905 mUSDC</span><span class="stamp stamp-trading"><i class="fa-solid fa-chart-line" aria-hidden="true"></i> Trading</span></div>
+          <h3>Will ETH close above $3,400 on 6 Dec, 14:00 UTC?</h3>
+          <div class="pbar">
+            <div class="pbar-labels"><span>YES 52¢</span><span class="pl-no">NO 48¢</span></div>
+            <div class="pbar-track" role="img" aria-label="Current prices: YES 52 cents, NO 48 cents"><div class="pb-yes" style="width:52%"></div><div class="pb-no" style="width:48%"></div></div>
+          </div>
+          <p class="next"><i class="fa-solid fa-chart-line" aria-hidden="true"></i><span><strong>Trading ends 6 Dec, 14:00 UTC.</strong> Pyth prints $3,412.55 now, $12.55 above the $3,400 strike.</span></p>
+        </a>
+
+        <a class="drow" href="case.html" data-status="settled">
+          <div class="drow-top"><span class="drow-no">Case SZ-1042 · Price market · Volume 31,775 mUSDC</span><span class="stamp stamp-settled"><i class="fa-solid fa-stamp" aria-hidden="true"></i> Settled</span></div>
+          <h3>BTC above $91,000 at 4 Dec, 20:00 UTC?</h3>
+          <p class="verdict-line"><i class="fa-solid fa-gavel" aria-hidden="true"></i><span><strong>Ruled NO.</strong> The proposal claimed YES against a Pyth print of $89,204.11. The proposer's 750 mUSDC bond was paid to the disputer.</span></p>
+          <p class="next"><i class="fa-solid fa-file-lines" aria-hidden="true"></i><span>Settled 4 Dec, 23:41 UTC. The full record, evidence and transactions are on the case page.</span></p>
+        </a>
+
+        <a class="drow" href="case.html" data-status="settled">
+          <div class="drow-top"><span class="drow-no">Case SZ-1037 · Price market · Volume 12,300 mUSDC</span><span class="stamp stamp-settled"><i class="fa-solid fa-stamp" aria-hidden="true"></i> Settled</span></div>
+          <h3>SOL above $138 at 4 Dec, 12:00 UTC?</h3>
+          <p class="verdict-line"><i class="fa-solid fa-gavel" aria-hidden="true"></i><span><strong>Ruled YES.</strong> The proposal matched the Pyth print of $141.20. No dispute was filed, and the bond was returned with its reward.</span></p>
+          <p class="next"><i class="fa-solid fa-file-lines" aria-hidden="true"></i><span>Settled 4 Dec, 14:05 UTC. The full record is on the case page.</span></p>
+        </a>
+      </div>
+
+      <div class="empty" data-empty-state hidden>
+        <div class="e-tile"><i class="fa-regular fa-folder-open" aria-hidden="true"></i></div>
+        <h3>No markets in this state</h3>
+        <p>Nothing on the docket matches this filter right now. Markets move states as trading ends, windows open and rulings land, so this list changes through the day.</p>
+        <button class="btn btn-ghost" type="button" data-filter-reset>Show all markets</button>
+      </div>
+
+      <p class="muted small" style="margin-top:1.6rem">Only markets created through Sentenza appear on this docket. Markets opened elsewhere on the pm-AMM keep their own authority and are not listed, because Sentenza cannot referee them.</p>
+    </div>
+  </section>
+</main>
+
+<footer class="closing">
+  <div class="wrap">
+    <p class="close-line">Open a market that answers to a referee.</p>
+    <a class="btn btn-primary" href="create.html">Create a market <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+    <div class="footer-grid">
+      <a class="logo" href="index.html"><span class="logo-mark" aria-hidden="true"><i class="fa-solid fa-scale-balanced"></i></span>Sentenza</a>
+      <nav aria-label="Footer">
+        <a href="markets.html">Markets</a>
+        <a href="how.html">How it works</a>
+        <a href="case.html">Cases</a>
+        <a href="create.html">Create a market</a>
+      </nav>
+    </div>
+    <p class="fineprint">Sentenza is a resolution layer for pm-AMM prediction markets on Solana. Markets shown run on devnet with mock USDC while the product is in development. Sentenza only referees markets created through Sentenza.</p>
+    <p class="footer-mark" aria-hidden="true">Sentenza</p>
+  </div>
+</footer>
+<script src="assets/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en" data-palette="oxblood" data-mode="light" data-type="software">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>How a ruling is reached · Sentenza</title>
+<meta name="description" content="How Sentenza referees a pm-AMM market end to end: creation with the resolver as authority, bonded proposals, the Pyth check, the dispute window, the panel, and settlement.">
+<meta name="page-type" content="software">
+<meta name="site-kind" content="software">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%236E1423'/%3E%3Ctext x='16' y='23' font-family='Georgia' font-size='19' fill='%23FFF6EC' text-anchor='middle'%3ES%3C/text%3E%3C/svg%3E">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Sentenza">
+<meta property="og:title" content="How a ruling is reached · Sentenza">
+<meta property="og:description" content="Bonded proposals, a price feed check, a public dispute window and a published ruling. The full Sentenza flow, in plain steps.">
+<meta property="og:url" content="https://sentenza.vercel.app/how.html">
+<meta property="og:image" content="https://sentenza.vercel.app/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Sentenza wordmark with the line: A result is only a claim until the window closes.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="How a ruling is reached · Sentenza">
+<meta name="twitter:description" content="Bonded proposals, a price feed check, a public dispute window and a published ruling. The full Sentenza flow, in plain steps.">
+<meta name="twitter:image" content="https://sentenza.vercel.app/og.png">
+<meta name="twitter:image:alt" content="Sentenza wordmark with the line: A result is only a claim until the window closes.">
+<script>(function(){try{var p=localStorage.getItem("sentenza-palette")||"oxblood";var m=localStorage.getItem("sentenza-mode")||"light";document.documentElement.dataset.palette=p;document.documentElement.dataset.mode=m;}catch(e){}})();</script>
+<link rel="stylesheet" href="assets/fonts.css">
+<link rel="stylesheet" href="assets/fontawesome/css/all.min.css">
+<link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+<div class="jurisdiction"><div class="wrap"><span>Solana devnet</span><span>Amounts in mUSDC (mock USDC)</span></div></div>
+<header class="site-header">
+  <div class="wrap header-in">
+    <a class="logo" href="index.html"><span class="logo-mark" aria-hidden="true"><i class="fa-solid fa-scale-balanced"></i></span>Sentenza</a>
+    <nav class="main-nav" aria-label="Main">
+      <a href="markets.html">Markets</a>
+      <a href="how.html" aria-current="page">How it works</a>
+      <a href="case.html">Cases</a>
+      <a href="create.html">Create a market</a>
+    </nav>
+    <div class="header-tools">
+      <div class="palette-switch" role="group" aria-label="Colour direction">
+        <span class="ps-label">Colour</span>
+        <button class="swatch" data-set-palette="parchment" aria-pressed="false" aria-label="Ink and Parchment" title="Ink and Parchment"></button>
+        <button class="swatch" data-set-palette="oxblood" aria-pressed="true" aria-label="Oxblood Court" title="Oxblood Court"></button>
+        <button class="swatch" data-set-palette="indigo" aria-pressed="false" aria-label="Indigo Docket" title="Indigo Docket"></button>
+      </div>
+      <button class="mode-toggle" data-mode-toggle aria-label="Toggle dark mode">
+        <i class="fa-solid fa-moon icon-moon" aria-hidden="true"></i>
+        <i class="fa-solid fa-sun icon-sun" aria-hidden="true"></i>
+      </button>
+      <a class="btn btn-primary btn-sm header-cta" href="create.html">Open a market</a>
+    </div>
+  </div>
+  <nav class="nav-row" aria-label="Main"><div class="wrap">
+    <a href="markets.html">Markets</a>
+    <a href="how.html" aria-current="page">How it works</a>
+    <a href="case.html">Cases</a>
+    <a href="create.html">Create a market</a>
+  </div></nav>
+</header>
+
+<main>
+  <div class="wrap page-head">
+    <h1>How a ruling is reached</h1>
+    <p class="lede">One market, from the day it opens to the day it settles. The flow is the same for every market on Sentenza, and every step lands on the market's public case page.</p>
+  </div>
+
+  <section style="padding-top:2.2rem" aria-label="The flow">
+    <div class="wrap">
+      <ol class="proc">
+        <li><span class="p-num" aria-hidden="true">1</span><div class="p-body"><h3>A market opens here</h3><p>A creator writes the question and the end time. For a price market they also set the asset, the strike and the feed. Sentenza creates the market on the pm-AMM with the Sentenza resolver as its resolution authority. That single detail is the foundation: the creator can trade their own market, but they can never settle it.</p></div></li>
+        <li><span class="p-num" aria-hidden="true">2</span><div class="p-body"><h3>People trade</h3><p>Anyone trades YES or NO at pm-AMM prices, with their own wallet or a one-tap burner wallet. Every swap pays the standard pm-AMM fee, and half of it goes to the market creator, exactly as it does everywhere else on the engine.</p></div></li>
+        <li><span class="p-num" aria-hidden="true">3</span><div class="p-body"><h3>The outcome is proposed, with a bond</h3><p>When trading ends, anyone can propose the outcome by posting a bond. Talk is free; a claim costs money. On price markets the proposal is checked against the Pyth price at expiry, and a proposal that contradicts the feed is flagged on the page for everyone to see.</p><p class="rule"><i class="fa-solid fa-circle-check tick" aria-hidden="true"></i><span>The Pyth print at the expiry slot is recorded on the case page, with its confidence interval.</span></p><p class="rule"><i class="fa-solid fa-circle-xmark cross" aria-hidden="true"></i><span>A proposal that contradicts the print is flagged in public. The flag informs; it does not block.</span></p></div></li>
+        <li><span class="p-num" aria-hidden="true">4</span><div class="p-body"><h3>The window runs</h3><p>A public countdown starts. If nobody objects, the window closes, the resolver settles the market, the proposer gets the bond back with a small reward, and winners claim 1 mUSDC for every winning token.</p><p class="rule"><i class="fa-solid fa-circle-check tick" aria-hidden="true"></i><span>No dispute by the close: the proposal settles the market on its own.</span></p></div></li>
+        <li><span class="p-num" aria-hidden="true">5</span><div class="p-body"><h3>Or someone disputes it</h3><p>A dispute means matching the bond. Both bonds lock in escrow, settlement is blocked, and the case goes to the panel with the evidence attached: the feed print, the trading record and the proposal itself.</p><p class="rule"><i class="fa-solid fa-circle-check tick" aria-hidden="true"></i><span>Bond matched inside the window: the case escalates to a person, the panel.</span></p></div></li>
+        <li><span class="p-num" aria-hidden="true">6</span><div class="p-body"><h3>The panel rules, and it costs the loser</h3><p>The panel publishes its ruling and reasoning on the case page. The resolver then settles the market to the ruled outcome, and the losing side of the dispute forfeits its bond to the winner. Catching a bad result pays; filing one costs.</p></div></li>
+      </ol>
+    </div>
+  </section>
+
+  <section style="background:var(--surface);border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding-top:3.2rem;padding-bottom:3.2rem" aria-label="Who rules, and who pays">
+    <div class="wrap two-col-text">
+      <div>
+        <h3>Who rules</h3>
+        <p>In this build the panel is a named admin panel of three wallets run by the Sentenza team, and their rulings are published with the evidence they relied on. That is a human step, and it is labelled as one. The production path is a broader panel with the same shape: bonded proposals, an open window, escalation only when someone puts money behind an objection.</p>
+      </div>
+      <div>
+        <h3>Who pays the referee</h3>
+        <p>Every pm-AMM swap pays a 2% fee, split between the protocol and the market creator. For markets created here, the proposer's reward for a clean, undisputed outcome comes out of that creator fee share. Nobody pays a separate refereeing bill, and a disputed case is funded by the losing bond, not by the traders.</p>
+      </div>
+    </div>
+  </section>
+
+  <section aria-label="Limits">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2>The edges of the product</h2>
+        <p>Three limits shape everything above. They are printed here, and on the case pages, rather than left for traders to discover.</p>
+      </div>
+      <div class="limit-item"><p><strong>Only our markets.</strong> Sentenza referees markets created through Sentenza. It cannot reach into a market someone else opened with their own authority key, and the site will never claim otherwise.</p></div>
+      <div class="limit-item"><p><strong>Feeds settle prices, not opinions.</strong> Pyth can rule on a price at a time. For event questions, the panel reads published sources, and their working is part of the case file.</p></div>
+      <div class="limit-item"><p><strong>Trust is reduced, not deleted.</strong> Bonds and windows make a false claim expensive and public. They do not make a panel infallible, which is why every ruling shows its evidence.</p></div>
+      <div style="margin-top:2.2rem;display:flex;gap:.7rem;flex-wrap:wrap">
+        <a class="btn btn-primary" href="create.html">Open a market under this referee</a>
+        <a class="btn btn-ghost" href="case.html">Read a settled case</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="closing">
+  <div class="wrap">
+    <p class="close-line">Open a market that answers to a referee.</p>
+    <a class="btn btn-primary" href="create.html">Create a market <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+    <div class="footer-grid">
+      <a class="logo" href="index.html"><span class="logo-mark" aria-hidden="true"><i class="fa-solid fa-scale-balanced"></i></span>Sentenza</a>
+      <nav aria-label="Footer">
+        <a href="markets.html">Markets</a>
+        <a href="how.html">How it works</a>
+        <a href="case.html">Cases</a>
+        <a href="create.html">Create a market</a>
+      </nav>
+    </div>
+    <p class="fineprint">Sentenza is a resolution layer for pm-AMM prediction markets on Solana. Markets shown run on devnet with mock USDC while the product is in development. Sentenza only referees markets created through Sentenza.</p>
+    <p class="footer-mark" aria-hidden="true">Sentenza</p>
+  </div>
+</footer>
+<script src="assets/app.js"></script>
+</body>
+</html>
