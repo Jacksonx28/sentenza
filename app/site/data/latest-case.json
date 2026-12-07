@@ -1,23 +1,23 @@
 {
-  "exportedAt": "2026-12-07T08:54:32.909Z",
+  "exportedAt": "2026-12-07T19:03:55.588Z",
   "escrowStart": 1000,
   "escrowEnd": 1000,
   "case": {
-    "id": "SZ-2002",
-    "name": "SOL above $62.61? Sentenza SZ-2002",
-    "question": "Will SOL close above $62.61 at expiry?",
-    "market": "8ur5mPLQSQxVwSNzUqiWWWdmGebozyAaGXWxXj14hkou",
-    "marketId": 205762511650645,
-    "strike": 62.61,
+    "id": "SZ-2005",
+    "name": "SOL above $59.88? Sentenza SZ-2005",
+    "question": "Will SOL close above $59.88 at expiry?",
+    "market": "EdxJiuTHXCDY3YEREKvk7WHS2RmZPosWA4hAF4Q9476M",
+    "marketId": 65946038912727,
+    "strike": 59.88,
     "asset": "SOL/USD",
     "priceAtCreate": {
-      "price": 62.61,
+      "price": 59.88,
       "source": "kraken-fallback",
-      "at": "2026-12-07T08:43:08.517Z"
+      "at": "2026-12-07T18:56:18.786Z"
     },
-    "createdAt": "2026-12-07T08:43:08.517Z",
-    "endTs": 1796633645,
-    "durationSecs": 660,
+    "createdAt": "2026-12-07T18:56:18.786Z",
+    "endTs": 1796670196,
+    "durationSecs": 420,
     "authority": "7PJYLBMER1Fgt2fLbuBgMA8dGpUL21EdzWpn59jk3xK9",
     "resolver": "7PJYLBMER1Fgt2fLbuBgMA8dGpUL21EdzWpn59jk3xK9",
     "authorityIsResolver": true,
@@ -32,100 +32,93 @@
     },
     "steps": {
       "create": {
-        "sig": "mtkvi2V88JLFFTeFS3v69DxuPQkwrbVyWA6Xxda4QnzA2S3Je9C5tLn4f1yVfYpTicxDz2fW56w1mBaFSx6e5k3",
-        "at": "2026-12-07T08:43:08.517Z",
+        "sig": "22fdanwBNUeBbpstbpEzE6Vox5CgdoocMdGe33VcDDr8wtJBibkY3hW4XCtQVdDPKz93b9RRUbsyr4rLvncitPbM",
+        "at": "2026-12-07T18:56:18.786Z",
         "seed": 100
       },
       "trades": [
         {
           "side": "yes",
           "by": "FE35dGjKTxpCz86aJSRypwzsh16EHyYMFeM8qrLKTmg4",
-          "sig": "whoQXzRpsN961RohDhjjWGkB2B18qAPAXwQi6NMubecuCGcHkf8fE1EtoneqzTuH9aukqXGe2CW2yZLzov7Bdq4",
-          "at": "2026-12-07T08:43:12.070Z",
+          "sig": "5yzCAhCLuQEwfft6cV93iFLSS4ipzZTmsDorqZ1CFqy5wKA5hKjM8GHfVPj5Db2vuUg7ZVDvDPrJn9JFuUEkytz",
+          "at": "2026-12-07T18:56:21.859Z",
           "amountIn": 10,
-          "tokens": 19.022605,
+          "tokens": 19.022307,
           "fee": 0.2
         },
         {
           "side": "no",
           "by": "GiWUgMMR276SiQqbXLGVXTWcUFfvxmcBeALQp4pHPQXz",
-          "sig": "3kJSzckBbGH3qN7N4tb1pps77aR22ULrBP13kWQj9pXtijUUsPnzbzMLaWdMfEPt1sTTn8BvrdNGGv4XTmmQi8au",
-          "at": "2026-12-07T08:43:15.609Z",
+          "sig": "jmxTGVvFwdcqdhf4n87TMkgJfP4V8VmB5tFRvsbWKbQ2aPPadFcNMCsv4cs7fYRZ8RFPvxJxJuge9emdWzWGLwK",
+          "at": "2026-12-07T18:56:24.905Z",
           "amountIn": 10,
-          "tokens": 20.173789,
+          "tokens": 20.173224,
           "fee": 0.2
         }
       ],
       "expiryPrice": {
-        "price": 62.7,
+        "price": 59.74,
         "source": "kraken-fallback",
-        "publishTime": 1796633656,
-        "at": "2026-12-07T08:54:16.451Z",
-        "correctOutcome": "yes",
-        "wrongOutcome": "no"
+        "publishTime": 1796670205,
+        "at": "2026-12-07T19:03:25.766Z",
+        "correctOutcome": "no",
+        "wrongOutcome": "yes"
       },
       "proposal": {
         "outcome": "no",
         "bond": 50,
-        "sig": "4fxhWpg1qgzeFhom7xFB6WnWS14ewQF5kLfxWDoMkkBqCSATApAqoLNcFLMwCQEBf1vAr21LGWDxdaPEbwtJKBiF",
+        "sig": "38YoxApQiEMhmoC7G8RNKoA5ZB977QKDH2gF8pyxTRX7Sv89DwyQCjcS5eVPVzacwzaJ7BKS95KJRsbff358UFnp",
         "by": "45ZrdXYHdkrff7YSXdDcmgASydgNiCoUmxQoqFgp4pZo",
-        "at": "2026-12-07T08:54:19.838Z",
-        "agreesWithFeed": false,
+        "at": "2026-12-07T19:03:28.888Z",
+        "agreesWithFeed": true,
         "escrowBefore": 1000,
         "escrowAfter": 1050,
-        "windowClosesAt": "2026-12-07T09:04:19.838Z"
+        "windowClosesAt": "2026-12-07T19:13:28.888Z"
       },
-      "dispute": {
-        "bond": 50,
-        "sig": "4KDxSvspqySXcxndbJ3a1jdfRzd6abKQcqYHZ7ym243yKiULB27WhvWFYyZ31HNDwERgGAbo8yCv1BpbSpmi7Aj1",
-        "by": "GEeHhseK25A3j2xmufMs6FTXV1CJoEMfKMoRuz9uX16Z",
-        "at": "2026-12-07T08:54:22.584Z",
-        "escrowBefore": 1050,
-        "escrowAfter": 1100
-      },
+      "dispute": null,
       "ruling": {
-        "outcome": "yes",
+        "outcome": "no",
         "by": "7PJYLBMER1Fgt2fLbuBgMA8dGpUL21EdzWpn59jk3xK9",
-        "at": "2026-12-07T08:54:22.592Z",
+        "at": "2026-12-07T19:03:45.167Z",
         "ruledBy": "Sentenza resolver (named admin)",
-        "proposalUpheld": false
+        "proposalUpheld": true
       },
       "resolve": {
-        "sig": "5s1kLtQcbY77ZQzJumcxBvbRb9VcUdAAxEiyfZKv9Gbm7orNiKBcLtE51XbHaHN1QhsutkfiE35b4rj3MF17gk5b",
-        "at": "2026-12-07T08:54:25.343Z",
-        "outcome": "yes"
+        "sig": "5qqeFvX57ZVSZP3Gv3fSuP2tURGAQNFkdbxbUUKEeHGkF9zVgywH5NVtSF6Z5y8Eze3yvJX5doXp4NVEc4poP9uj",
+        "at": "2026-12-07T19:03:47.950Z",
+        "outcome": "no"
       },
       "settlement": {
-        "sig": "3EorkYPJpPcFfVcp4XYB5wEakUVVZ6cxBv1qjqMKa2NhcAqs4mtAdG92dj8b2x6mey5TLfhae6R27hMC8NWR8AZE",
-        "at": "2026-12-07T08:54:28.081Z",
-        "amount": 100,
-        "to": "GEeHhseK25A3j2xmufMs6FTXV1CJoEMfKMoRuz9uX16Z",
-        "detail": "Proposal overruled: escrow paid the disputer 100 mUSDC (own bond back + the proposer's bond forfeited).",
-        "escrowBefore": 1100,
+        "sig": "5M2o5kvpq2mQwcuLcBSzRCnBdwNxFFnfkru8rP1Z4ViQ9keyYSpJshcP2rvuX5yxpkjJYiwrtwsLLxdSSKUwCKsx",
+        "at": "2026-12-07T19:03:50.371Z",
+        "amount": 50,
+        "to": "45ZrdXYHdkrff7YSXdDcmgASydgNiCoUmxQoqFgp4pZo",
+        "detail": "Undisputed: escrow returned the proposer's 50 mUSDC bond.",
+        "escrowBefore": 1050,
         "escrowAfter": 1000
       },
       "claims": {
         "winner": {
-          "by": "FE35dGjKTxpCz86aJSRypwzsh16EHyYMFeM8qrLKTmg4",
-          "side": "yes",
-          "tokensChecked": 19.022605,
-          "claimable": 19.022605,
-          "sig": "46Je2gwsuDzrTb8u55ySusdci47wW2ucdvmosMvWWsHuTtd2PxtSg5c5z9moJk9GQYbRgE1ake9oxqeWLQ2uphXe",
-          "paid": 19.022605,
-          "usdcBefore": 979.022603,
-          "usdcAfter": 998.045208,
-          "at": "2026-12-07T08:54:32.005Z"
-        },
-        "loser": {
           "by": "GiWUgMMR276SiQqbXLGVXTWcUFfvxmcBeALQp4pHPQXz",
           "side": "no",
-          "tokensChecked": 20.173789,
+          "tokensChecked": 20.173224,
+          "claimable": 20.173224,
+          "sig": "5dsWeWEJUrwBF3Kbu6N4ZBt9rG7Y3tbHyXKfuSZpeX8VLL5ojooSDP1P43Fpjh6p83Q4qru7KBXcjJHeVFGK9fwn",
+          "paid": 20.173224000000005,
+          "usdcBefore": 1000.692392,
+          "usdcAfter": 1020.865616,
+          "at": "2026-12-07T19:03:55.588Z"
+        },
+        "loser": {
+          "by": "FE35dGjKTxpCz86aJSRypwzsh16EHyYMFeM8qrLKTmg4",
+          "side": "yes",
+          "tokensChecked": 19.022307,
           "claimable": 0,
           "sig": null,
           "paid": 0,
           "skipped": true,
           "note": "Losing tokens pay 0. Claimable checked first and the pointless claim transaction was not sent (onchain it would succeed and pay nothing).",
-          "at": "2026-12-07T08:54:32.005Z"
+          "at": "2026-12-07T19:03:55.588Z"
         }
       }
     },
