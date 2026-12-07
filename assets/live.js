@@ -284,6 +284,7 @@
     if (s.ruling && !s.resolve) html += actionButton("resolve", "Resolve market and settle bonds", "fa-stamp", true);
     if (s.resolve && !s.claims) html += actionButton("claim", "Claim winnings", "fa-coins", true);
     if (s.claims) html += '<p class="small muted">This case is settled. The full record is on the <a href="case.html?case=' + cs.id + '">case page</a>.</p>';
+    if (!html && cs.status === "awaiting-proposal") html = '<p class="small muted">Trading has ended. Propose the outcome with a bond in the form below; that opens the dispute window.</p>';
     if (!html) html = '<p class="small muted">No action is open at this stage. The next step unlocks as the case moves.</p>';
     box.innerHTML = html;
     $$("button[data-action]", box).forEach(function (btn) {
@@ -390,6 +391,16 @@
         '<div class="kv"><dt>Market address</dt><dd class="mono"><a class="sig" href="' + addrUrl(cs.market) + '" target="_blank" rel="noopener">' + short(cs.market) + "</a></dd></div>";
     }
 
+    var tradeNote = $("[data-trade-note]");
+    if (tradeNote) {
+      var isSettled = cs.status === "settled" || cs.status === "resolved";
+      tradeNote.innerHTML = cs.status === "trading"
+        ? "Trading is open until " + fmtT(cs.endTs) + ". The print at expiry decides what the feed says."
+        : isSettled
+          ? 'Trading is closed and the case is settled. The full receipt is on the <a href="case.html?case=' + cs.id + '">case page</a>.'
+          : "Trading is closed. The case stays open until the window closes or a ruling lands, and winnings unlock at settlement.";
+    }
+
     var rec = $(".record");
     if (rec) rec.innerHTML = recordHTML(cs);
 
@@ -451,10 +462,23 @@
           if (labels[0]) labels[0].textContent = "Opened " + fmtT(s.proposal.at);
           if (labels[1]) labels[1].textContent = "Closes " + fmtT(s.proposal.windowClosesAt);
           setCountdown(Math.floor(new Date(s.proposal.windowClosesAt).getTime() / 1000), "Window closes in");
+        } else if (!s.proposal) {
+          // trading has ended but nobody has proposed: the window has not opened yet
+          if (countdownTimer) clearInterval(countdownTimer);
+          var cdl = $(".cd-label", winBox), cdt = $(".cd-time", winBox), wf = $(".winbar-fill", winBox);
+          if (cdl) cdl.innerHTML = '<i class="fa-solid fa-clock" aria-hidden="true"></i> Dispute window';
+          if (cdt) cdt.textContent = "Not open yet";
+          if (wf) wf.style.width = "0%";
+          if (labels[0]) labels[0].textContent = "Opens with the first proposal";
+          if (labels[1]) labels[1].textContent = Math.round(cs.windowSecs / 60) + " min long";
         } else {
+          if (countdownTimer) clearInterval(countdownTimer);
+          var cdl2 = $(".cd-label", winBox), cdt2 = $(".cd-time", winBox), wf2 = $(".winbar-fill", winBox);
+          if (cdl2) cdl2.innerHTML = '<i class="fa-solid fa-clock" aria-hidden="true"></i> Dispute window';
+          if (cdt2) cdt2.textContent = "Closed";
+          if (wf2) wf2.style.width = "100%";
           if (labels[0]) labels[0].textContent = s.proposal ? "Opened " + fmtT(s.proposal.at) : "";
-          if (labels[1]) labels[1].textContent = "Window closed";
-          setCountdown(0, "Window closed");
+          if (labels[1]) labels[1].textContent = s.ruling ? "Ruled " + s.ruling.outcome.toUpperCase() + " · " + fmtT(s.ruling.at) : "Window closed";
         }
       }
     }
@@ -639,6 +663,7 @@
       if (cs.status === "trading") next = "<strong>Trading ends " + fmtT(cs.endTs) + ".</strong> Strike " + fmtP(cs.strike) + ", set from the " + esc(sourceLabel(cs.priceAtCreate.source)) + " read at creation.";
       else if (s.proposal && !s.ruling) next = "<strong>" + (s.dispute ? "Disputed. " : "In its dispute window. ") + "</strong>Proposal on record: " + s.proposal.outcome.toUpperCase() + (s.expiryPrice ? ", against a print that settles " + s.expiryPrice.correctOutcome.toUpperCase() : "") + ", with " + fmtM(cs.bond) + " mUSDC bonded" + (s.dispute ? " on each side" : "") + ".";
       else if (s.settlement) next = "<strong>Ruled " + s.resolve.outcome.toUpperCase() + ".</strong> " + esc(s.settlement.detail) + " Settled " + fmtT(s.settlement.at) + ".";
+      else if (cs.status === "awaiting-proposal") next = "<strong>Trading has ended.</strong> " + (s.expiryPrice ? "The print at expiry is " + fmtP(s.expiryPrice.price) + ", so the feed says " + s.expiryPrice.correctOutcome.toUpperCase() + ". " : "") + "Anyone can now propose the outcome with a " + fmtM(cs.bond) + " mUSDC bond.";
       else next = "<strong>Awaiting the next step.</strong> See the case file for the record so far.";
       return '<a class="drow" href="' + href + '" data-status="' + bucket + '">' +
         '<div class="drow-top"><span class="drow-no">Case ' + cs.id + " · Price market · Strike " + fmtP(cs.strike) + "</span>" + stampHTML(cs) + "</div>" +
@@ -721,7 +746,7 @@
       var adl = $("dl", aside);
       if (adl) {
         var rows = '<div class="kv"><dt>Case</dt><dd>' + cs.id + " · SOL above " + fmtP(cs.strike) + "</dd></div>";
-        rows += '<div class="kv"><dt>State</dt><dd>' + (settled && outcome ? "Ruled " + outcome.toUpperCase() + " · Settled" : esc(cs.status)) + "</dd></div>";
+        rows += '<div class="kv"><dt>State</dt><dd>' + (settled && outcome ? "Ruled " + outcome.toUpperCase() + " · Settled" : esc((STAMP[cs.status] || STAMP.trading)[2])) + "</dd></div>";
         if (s.settlement && s.dispute && s.ruling && !s.ruling.proposalUpheld) rows += '<div class="kv"><dt>Bonds</dt><dd>Proposer bond forfeited · Disputer paid ' + fmtM(s.settlement.amount) + " mUSDC</dd></div>";
         else if (s.settlement) rows += '<div class="kv"><dt>Bonds</dt><dd>Settled · ' + fmtM(s.settlement.amount) + " mUSDC paid out of escrow</dd></div>";
         else if (s.proposal) rows += '<div class="kv"><dt>Bonds</dt><dd>' + fmtM(s.proposal.bond + (s.dispute ? s.dispute.bond : 0)) + " mUSDC held in escrow</dd></div>";
@@ -739,7 +764,7 @@
       if (h2) h2.textContent = settled ? "The most recent case" : "The case open now";
       var intro = $(".sec-head p", section);
       if (intro) intro.textContent = settled
-        ? "Case " + cs.id + ", complete. The proposal, the evidence, the dispute and the ruling are all on the record, and the full file is on the case page."
+        ? "Case " + cs.id + ", complete. " + (s.dispute ? "The proposal, the evidence, the dispute and the ruling" : "The proposal, the evidence and the ruling") + " are all on the record, and the full file is on the case page."
         : "Case " + cs.id + ", as it stands. This file is what the ruling reads, and every line of it is public while the window runs.";
     }
     file.setAttribute("aria-label", "Case file " + cs.id);
@@ -806,6 +831,7 @@
       // only the window length on this sheet is honoured today. Say so and
       // disable the preview-only fields rather than silently ignore them.
       var note0 = form.querySelector(".form-note");
+      if (note0) note0.classList.add("show");
       if (note0) note0.innerHTML = "<strong>Connected to the resolver service.</strong> This button creates a real devnet SOL/USD market struck at the current price, with the Sentenza resolver as authority, and opens its case page. Only the dispute window length below is honoured in this build; the question, strike and seed fields are a design preview of the full sheet.";
       ["#question", "#asset", "#feed", "#strike", "#endtime", "#seed"].forEach(function (sel) {
         var el = $(sel, form);
@@ -843,6 +869,14 @@
   }
 
   // ---------- boot ----------
+  // Other scripts (motion.js, v7.js) read the cases from this event instead
+  // of fetching them again.
+  function announce(page) {
+    var detail = { page: page, mode: S.mode, cases: S.cases.slice(), recorded: S.recorded };
+    window.sentenzaData = detail;
+    try { document.dispatchEvent(new CustomEvent("sentenza:render", { detail: detail })); } catch (e) {}
+  }
+
   function renderPage(page) {
     banner();
     try {
@@ -856,6 +890,8 @@
       if (page === "market.html") renderMarket(cs); else renderCase(cs);
     } catch (e) {
       if (window.console && console.error) console.error("Sentenza: render failed for " + page + ":", e);
+    } finally {
+      announce(page);
     }
   }
 

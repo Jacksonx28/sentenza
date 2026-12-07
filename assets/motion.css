@@ -1,0 +1,374 @@
+/* Sentenza v3 "The Docket, in session": redesign + motion layer.
+   Loaded after styles.css. Keeps the three palettes, light/dark, Fraunces /
+   Plex type and every live.js hook. Motion is compositor-first (transform,
+   opacity), runs only under html.motion-ok (set by motion.js when the visitor
+   has not asked for reduced motion), and loops pause off-screen. Without JS,
+   or with reduced motion, every element sits in its final state. */
+
+/* ---------- z-index scale ---------- */
+:root{--z-base:1;--z-raised:5;--z-stamp:10;--z-header:50;--z-overlay:80;--z-cursor:90}
+:root{--shadow-file:6px 6px 0 color-mix(in srgb, var(--ink) 9%, transparent);--spring:cubic-bezier(.34,1.56,.64,1)}
+
+/* ---------- Type polish (baseline-ui) ---------- */
+h1,h2,h3,.file-q,.close-line,.statement .big{text-wrap:balance}
+p,.lede,li{text-wrap:pretty}
+.num,td.num,.kv dd,.cd-time,.mono,.winbar-labels,.st-time,.rec-time,.scale-print-val,.tape,.rp-num{font-variant-numeric:tabular-nums}
+
+/* ---------- Page transitions (cross-document view transitions) ---------- */
+@view-transition{navigation:auto}
+::view-transition-old(root){animation:vtOut .22s ease-in both}
+::view-transition-new(root){animation:vtIn .38s var(--ease) both}
+@keyframes vtOut{to{opacity:0;transform:translateY(-6px)}}
+@keyframes vtIn{from{opacity:0;transform:translateY(10px)}}
+.site-header{view-transition-name:site-header}
+/* theme swaps use a circular reveal from the click point (motion.js sets --vx/--vy) */
+html.vt-theme::view-transition-old(root){animation:none}
+html.vt-theme::view-transition-new(root){animation:themeReveal .6s var(--ease) both}
+@keyframes themeReveal{from{clip-path:circle(0 at var(--vx,50%) var(--vy,0%))}to{clip-path:circle(150vmax at var(--vx,50%) var(--vy,0%))}}
+
+/* ---------- Header ---------- */
+.site-header{z-index:var(--z-header);transition:transform .3s var(--ease)}
+@keyframes weigh{0%{transform:rotate(0)}25%{transform:rotate(-14deg)}50%{transform:rotate(9deg)}75%{transform:rotate(-4deg)}100%{transform:rotate(0)}}
+.mode-toggle{overflow:hidden}
+.mode-toggle i{transition:transform .45s var(--spring)}
+.mode-toggle:hover i{transform:rotate(-24deg) scale(1.1)}
+
+/* ---------- Ticker tape (court docket crawl) ---------- */
+.tape{position:relative;overflow:hidden;background:var(--ink);color:var(--bg);font-family:var(--font-mono);font-size:.7rem;letter-spacing:.09em;text-transform:uppercase;border-bottom:1px solid var(--ink);user-select:none}
+.tape-track{display:flex;width:max-content;animation:tape 48s linear infinite}
+.tape:hover .tape-track,.tape.paused .tape-track{animation-play-state:paused}
+.tape-group{display:flex;flex:none}
+.tape-item{display:inline-flex;align-items:center;gap:.55rem;padding:.46rem 1.4rem;white-space:nowrap}
+.tape-item i{color:color-mix(in srgb, var(--accent) 55%, var(--bg));font-size:.7rem}
+.tape-item b{font-weight:600;color:var(--bg)}
+.tape-item .up{color:color-mix(in srgb, var(--accent) 45%, var(--bg))}
+@keyframes tape{to{transform:translateX(-50%)}}
+:root[data-mode="dark"] .tape{background:var(--surface-2);color:var(--ink);border-bottom-color:var(--line)}
+:root[data-mode="dark"] .tape-item b{color:var(--ink)}
+:root[data-mode="dark"] .tape-item i{color:var(--accent)}
+
+/* ---------- Buttons ---------- */
+.btn{position:relative;overflow:hidden;isolation:isolate;transition:background .15s ease,border-color .15s ease,transform .2s var(--ease),box-shadow .2s var(--ease)}
+.btn-primary{box-shadow:3px 3px 0 var(--ink)}
+@media (hover:hover) and (pointer:fine){
+  .btn-primary:hover{transform:translate(-1px,-2px);box-shadow:5px 6px 0 var(--ink)}
+  .btn:hover i.fa-arrow-right{transform:translateX(4px)}
+}
+.btn-primary:active{transform:translate(2px,2px) scale(.99);box-shadow:1px 1px 0 var(--ink)}
+:root[data-mode="dark"] .btn-primary{box-shadow:3px 3px 0 color-mix(in srgb, var(--accent) 45%, transparent)}
+:root[data-mode="dark"] .btn-primary:hover{box-shadow:5px 6px 0 color-mix(in srgb, var(--accent) 45%, transparent)}
+.btn i{transition:transform .25s var(--spring)}
+.btn .ink{position:absolute;z-index:-1;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:currentColor;opacity:.22;pointer-events:none;animation:inkBurst .6s var(--ease) forwards}
+@keyframes inkBurst{from{transform:scale(0);opacity:.3}to{transform:scale(28);opacity:0}}
+.btn[data-magnet]{will-change:auto}
+
+/* ---------- Hero ---------- */
+.hero{position:relative;overflow:hidden}
+.hero h1 .w{display:inline-block}
+.hero h1 em{position:relative;display:inline-block;white-space:nowrap}
+.hero h1 em .scribble{position:absolute;left:-2%;bottom:-.12em;width:104%;height:.38em;overflow:visible;pointer-events:none}
+.hero h1 em .scribble path{fill:none;stroke:var(--accent);stroke-width:3.2;stroke-linecap:round;stroke-dasharray:340;stroke-dashoffset:0}
+.hero-grid{position:relative;z-index:var(--z-base)}
+.hero .bg-grid{position:absolute;inset:0;z-index:0;pointer-events:none;opacity:.55;
+  background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);
+  background-size:48px 48px;mask-image:radial-gradient(ellipse 70% 60% at 70% 40%,#000 10%,transparent 75%);-webkit-mask-image:radial-gradient(ellipse 70% 60% at 70% 40%,#000 10%,transparent 75%)}
+
+/* Courtroom replay: SZ-2002 acted out from its own record */
+.replay{position:relative;padding:0;margin-top:2.4rem;background:var(--surface);border:1px solid var(--line);border-top:3px solid var(--accent);box-shadow:var(--shadow-file)}
+.rp-head{display:flex;justify-content:space-between;align-items:center;gap:.8rem;padding:.75rem 1rem;border-bottom:1px solid var(--line);background:var(--ink-soft);font-family:var(--font-mono);font-size:.7rem;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-2)}
+.rp-head .rp-live{display:inline-flex;align-items:center;gap:.5rem}
+.rp-head .rp-live i{color:var(--accent-text)}
+.rp-btn{display:inline-flex;align-items:center;gap:.4rem;min-height:32px;padding:.3rem .7rem;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--ink);font:inherit;font-size:.68rem;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;transition:transform .2s var(--spring),border-color .15s ease}
+.rp-btn:hover{border-color:var(--ink);transform:rotate(-2deg) scale(1.04)}
+.rp-btn:active{transform:scale(.95)}
+.rp-btn i{transition:transform .5s var(--ease)}
+.rp-btn:hover i{transform:rotate(-200deg)}
+.rp-stage{position:relative;padding:1rem 1rem 1.1rem}
+.rp-q{font-family:var(--font-display);font-size:1.15rem;font-weight:560;line-height:1.25;margin-bottom:.7rem}
+.rp-chart{position:relative;height:150px;border-bottom:1px solid var(--line);touch-action:pan-y}
+.rp-chart svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.rp-line{fill:none;stroke:var(--ink);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.rp-area{fill:color-mix(in srgb, var(--accent) 10%, transparent);stroke:none}
+.rp-strike{stroke:var(--ink-2);stroke-width:1.2;stroke-dasharray:4 4}
+.rp-strike-lbl,.rp-axis{font-family:var(--font-mono);font-size:10px;fill:var(--ink-2)}
+.rp-print{fill:var(--accent-bg);stroke:var(--surface);stroke-width:3}
+.rp-print-ring{fill:none;stroke:var(--accent);stroke-width:2;transform-box:fill-box;transform-origin:center}
+.rp-print-lbl{position:absolute;right:0;top:0;transform:translate(0,-4px);font-family:var(--font-mono);font-size:.7rem;font-weight:600;background:var(--accent-bg);color:var(--on-accent);padding:.18rem .45rem;border-radius:2px;white-space:nowrap}
+.rp-cross{position:absolute;top:0;bottom:0;width:0;border-left:1px dashed var(--ink-2);opacity:0;pointer-events:none;transition:opacity .15s ease}
+.rp-cross span{position:absolute;top:-1.55rem;left:0;transform:translateX(-50%);font-family:var(--font-mono);font-size:.68rem;background:var(--ink);color:var(--bg);padding:.12rem .4rem;border-radius:2px;white-space:nowrap}
+.rp-chart.hovering .rp-cross{opacity:1}
+.rp-note{font-size:.72rem;color:var(--ink-2);margin-top:.35rem}
+.rp-events{display:grid;gap:.45rem;margin-top:.9rem;min-height:7.6rem}
+.rp-ev{display:flex;align-items:center;gap:.6rem;font-size:.86rem;padding:.48rem .65rem;border:1px solid var(--line);border-radius:var(--radius);background:var(--bg)}
+.rp-ev i{flex:none;width:1.1rem;text-align:center;color:var(--accent-text)}
+.rp-ev .rp-tag{margin-left:auto;font-family:var(--font-mono);font-size:.66rem;letter-spacing:.08em;text-transform:uppercase;padding:.14rem .4rem;border-radius:2px;white-space:nowrap}
+.rp-ev .tag-bad{background:var(--second-soft);color:var(--second-text)}
+.rp-ev .tag-ok{background:var(--accent-soft);color:var(--accent-text)}
+.rp-escrow{display:flex;align-items:center;justify-content:space-between;gap:.8rem;margin-top:.8rem;font-size:.86rem}
+.rp-jar{display:flex;align-items:center;gap:.55rem}
+.rp-coins{position:relative;display:flex;gap:3px;height:22px;align-items:flex-end}
+.rp-coin{width:18px;height:18px;border-radius:50%;background:var(--second);border:2px solid var(--surface);box-shadow:0 0 0 1px var(--second);display:grid;place-items:center;color:var(--on-accent);font-size:.5rem}
+.rp-coin.c-a{background:var(--accent-bg);box-shadow:0 0 0 1px var(--accent-bg)}
+.rp-num{font-family:var(--font-mono);font-weight:600;white-space:nowrap}
+.rp-gavel{position:absolute;right:1.1rem;top:2.6rem;font-size:2.3rem;color:var(--ink);transform-origin:85% 85%;transform:rotate(-38deg);opacity:0;pointer-events:none;z-index:var(--z-stamp)}
+.stamp.rp-stamp{--tilt:-8deg;position:absolute;right:1.2rem;top:8.2rem;z-index:var(--z-stamp);opacity:0;font-size:.95rem;padding:.55rem .85rem;border-width:2.5px;background:var(--surface) !important;color:var(--accent-text) !important;border-color:var(--accent) !important;pointer-events:none}
+
+/* replay states. Default (no motion / no JS) = final frame, fully visible. */
+.motion-ok .replay .rp-line{stroke-dasharray:var(--len,1200);stroke-dashoffset:var(--len,1200)}
+.motion-ok .replay .rp-area,.motion-ok .replay .rp-print,.motion-ok .replay .rp-print-ring,.motion-ok .replay .rp-print-lbl{opacity:0}
+.motion-ok .replay .rp-ev{opacity:0;transform:translateX(18px) scale(.97)}
+.motion-ok .replay .rp-coin{opacity:0;transform:translateY(-26px) rotate(-90deg)}
+.motion-ok .replay[data-s~="draw"] .rp-line{stroke-dashoffset:0;transition:stroke-dashoffset 2.2s cubic-bezier(.45,.05,.3,1)}
+.motion-ok .replay[data-s~="draw"] .rp-area{opacity:1;transition:opacity .8s ease 1.4s}
+.motion-ok .replay[data-s~="print"] .rp-print,.motion-ok .replay[data-s~="print"] .rp-print-lbl{opacity:1;transition:opacity .3s ease}
+.motion-ok .replay[data-s~="print"] .rp-print-ring{opacity:1;animation:ring 1.4s var(--ease) 2}
+@keyframes ring{from{transform:scale(.6);opacity:.9}to{transform:scale(2.6);opacity:0}}
+.motion-ok .replay[data-s~="e1"] .rp-ev:nth-child(1),.motion-ok .replay[data-s~="e2"] .rp-ev:nth-child(2),.motion-ok .replay[data-s~="e3"] .rp-ev:nth-child(3){opacity:1;transform:none;transition:opacity .35s ease,transform .55s var(--spring)}
+.motion-ok .replay[data-s~="e1"] .rp-ev:nth-child(1) .tag-bad{animation:shake .5s ease .35s}
+@keyframes shake{20%{transform:translateX(-3px) rotate(-2deg)}40%{transform:translateX(3px) rotate(2deg)}60%{transform:translateX(-2px)}80%{transform:translateX(1px)}}
+.motion-ok .replay[data-s~="c1"] .rp-coin:nth-child(1),.motion-ok .replay[data-s~="c2"] .rp-coin:nth-child(2){opacity:1;transform:none;transition:opacity .2s ease,transform .6s var(--spring)}
+.motion-ok .replay[data-s~="gavel"] .rp-gavel{animation:gavel .7s cubic-bezier(.5,0,.2,1) forwards}
+@keyframes gavel{0%{opacity:0;transform:rotate(-38deg) translateY(-10px)}35%{opacity:1;transform:rotate(-55deg)}62%{opacity:1;transform:rotate(12deg)}75%{transform:rotate(4deg)}100%{opacity:0;transform:rotate(6deg) translateY(4px)}}
+.replay[data-s~="stamp"] .rp-stamp,.replay:not([data-s]) .rp-stamp{opacity:1}
+.motion-ok .replay[data-s~="stamp"] .rp-stamp{animation:slam .5s cubic-bezier(.2,1.4,.4,1) both}
+.motion-ok .replay[data-s~="stamp"] .rp-stage{animation:thud .35s ease .12s}
+@keyframes thud{30%{transform:translateY(3px)}60%{transform:translateY(-1px)}}
+.motion-ok .replay[data-s~="payout"] .rp-coin{animation:payout .8s var(--ease) forwards}
+.motion-ok .replay[data-s~="payout"] .rp-coin:nth-child(2){animation-delay:.08s}
+@keyframes payout{to{transform:translate(90px,-40px) scale(.4) rotate(180deg);opacity:0}}
+.rp-out{display:inline-flex;align-items:center;gap:.4rem;padding:.2rem .55rem;border-radius:999px;background:var(--accent-soft);color:var(--accent-text);font-weight:600;font-size:.8rem;white-space:nowrap}
+.motion-ok .replay .rp-out{opacity:0;transform:scale(.6)}
+.motion-ok .replay[data-s~="payout"] .rp-out{opacity:1;transform:none;transition:opacity .3s ease .3s,transform .6s var(--spring) .3s}
+
+/* ---------- Stamps: inked, slightly askew, slammed on arrival ---------- */
+.stamp{position:relative;transform:rotate(var(--tilt,-1.5deg));border-width:2px}
+.stamp::after{content:"";position:absolute;inset:-4px;border:1px solid currentColor;border-radius:3px;opacity:0;pointer-events:none}
+.motion-ok .stamp.is-armed{opacity:0;transform:scale(2.1) rotate(-14deg)}
+.motion-ok .stamp.is-slammed{animation:slam .55s cubic-bezier(.2,1.4,.4,1) both}
+.motion-ok .stamp.is-slammed::after{animation:bleed .7s ease-out .18s both}
+@keyframes slam{0%{opacity:0;transform:scale(2.1) rotate(-14deg)}55%{opacity:1;transform:scale(.94) rotate(var(--tilt,-1.5deg))}75%{transform:scale(1.04) rotate(var(--tilt,-1.5deg))}100%{opacity:1;transform:scale(1) rotate(var(--tilt,-1.5deg))}}
+@keyframes bleed{from{opacity:.55;transform:scale(.9)}to{opacity:0;transform:scale(1.35)}}
+.stamp{cursor:default}
+.motion-ok .stamp:not(.rp-stamp){cursor:pointer}
+
+/* ---------- Case files: paper on the desk ---------- */
+.file{position:relative;box-shadow:var(--shadow-file)}
+.file-head{position:relative}
+.file-head .fh-no i{transition:transform .4s var(--spring)}
+.file:hover .file-head .fh-no i{transform:rotate(-12deg) scale(1.15)}
+.motion-ok .reveal{opacity:0;transform:translateY(26px) rotate(var(--rr,-.6deg))}
+.motion-ok .reveal.is-in{opacity:1;transform:none;transition:opacity .6s ease,transform .9s var(--ease);transition-delay:var(--rd,0s)}
+.motion-ok .rise{opacity:0;transform:translateY(16px)}
+.motion-ok .rise.is-in{opacity:1;transform:none;transition:opacity .5s ease,transform .7s var(--ease);transition-delay:var(--rd,0s)}
+
+/* section heads: a ruled line draws in under the title */
+.sec-head h2{position:relative;padding-bottom:.55rem}
+.sec-head h2::after{content:"";position:absolute;left:0;bottom:0;width:3.2rem;height:3px;background:var(--accent);transform-origin:left}
+.motion-ok .sec-head:not(.is-in) h2::after{transform:scaleX(0)}
+.motion-ok .sec-head.is-in h2::after{transform:scaleX(1);transition:transform .8s var(--ease) .25s}
+
+/* ---------- Feed scale ---------- */
+.motion-ok .scale:not(.is-in) .scale-zone{transform:scaleX(0)}
+.scale-zone.zone-below{transform-origin:right}
+.scale-zone.zone-above{transform-origin:left}
+.motion-ok .scale.is-in .scale-zone{transition:transform .9s var(--ease)}
+.motion-ok .scale:not(.is-in) .scale-strike-tick{transform:scaleY(0)}
+.motion-ok .scale.is-in .scale-strike-tick{transition:transform .4s var(--spring) .2s}
+.motion-ok .scale:not(.is-in) .scale-pin{opacity:0;transform:translate(-50%,-70px)}
+.motion-ok .scale.is-in .scale-pin{transition:opacity .2s ease .55s,transform .75s cubic-bezier(.3,1.6,.5,1) .55s}
+.motion-ok .scale:not(.is-in) .scale-print-label,.motion-ok .scale:not(.is-in) .scale-print-stem,.motion-ok .scale:not(.is-in) .scale-strike-label{opacity:0}
+.motion-ok .scale.is-in .scale-print-label,.motion-ok .scale.is-in .scale-print-stem,.motion-ok .scale.is-in .scale-strike-label{transition:opacity .4s ease 1.05s}
+.scale.is-off .scale-pin::after{animation-play-state:paused}
+.scale-chip{transition:transform .25s var(--spring)}
+.scale:hover .scale-chip{transform:translateY(-2px) rotate(-2deg)}
+
+/* ---------- Bars: grow from their origin ---------- */
+.pbar-track,.bd-bar,.winbar{transform-origin:left}
+.motion-ok .pbar-track:not(.is-in),.motion-ok .bd-bar:not(.is-in),.motion-ok .winbar:not(.is-in){transform:scaleX(0)}
+.motion-ok .pbar-track.is-in,.motion-ok .bd-bar.is-in,.motion-ok .winbar.is-in{transition:transform 1s var(--ease) .15s}
+.cd-time{display:inline-block}
+.cd-time.tick{animation:tickPop .35s var(--ease)}
+@keyframes tickPop{40%{transform:translateY(-2px) scale(1.04)}}
+
+/* ---------- Case stages: a fuse that burns across ---------- */
+.stage{position:relative;border-top-color:var(--line) !important}
+.stage::before{content:"";position:absolute;left:0;right:0;top:-2px;height:2px;background:var(--accent);transform-origin:left}
+.stage.waiting::before{transform:scaleX(0)}
+.stage.current::before{transform:scaleX(.5)}
+.motion-ok .stages:not(.is-in) .stage::before{transform:scaleX(0)}
+.motion-ok .stages:not(.is-in) .st-dot{transform:scale(0)}
+.motion-ok .stages.is-in .stage::before{transition:transform .5s var(--ease);transition-delay:calc(var(--i,0) * .16s)}
+.motion-ok .stages.is-in .st-dot{transition:transform .5s var(--spring);transition-delay:calc(var(--i,0) * .16s + .25s)}
+.stage.current .st-dot{animation:beat 1.6s ease-in-out infinite}
+.stages.is-off .st-dot{animation-play-state:paused}
+@keyframes beat{50%{transform:scale(1.3)}}
+
+/* ---------- Hearing record: a thread pulled down the page ---------- */
+.record{position:relative}
+.record::before{content:"";position:absolute;left:4px;top:1.4rem;bottom:1.4rem;width:1px;background:var(--line);transform-origin:top}
+@media (min-width:640px){.record::before{display:none}}
+.motion-ok .record:not(.is-in)::before{transform:scaleY(0)}
+.motion-ok .record.is-in::before{transition:transform 1.4s var(--ease)}
+.motion-ok .record:not(.is-in) .rec{opacity:0;transform:translateX(-12px)}
+.motion-ok .record.is-in .rec{transition:opacity .45s ease,transform .6s var(--ease);transition-delay:calc(var(--i,0) * .07s)}
+.rec{transition:background .2s ease}
+.rec:hover{background:color-mix(in srgb, var(--ink-soft) 60%, transparent)}
+.rec:hover .rec-dot{transform:scale(1.5)}
+.rec-dot{transition:transform .3s var(--spring)}
+
+/* ---------- Checks tick in one at a time ---------- */
+.motion-ok .checks:not(.is-in) li i{transform:scale(0) rotate(-90deg)}
+.motion-ok .checks.is-in li i{transition:transform .5s var(--spring);transition-delay:calc(var(--i,0) * .14s + .1s)}
+.motion-ok .checks.is-in li i.cross{animation:shake .5s ease calc(var(--i,0) * .14s + .6s)}
+
+/* ---------- Signature chips ---------- */
+a.sig{display:inline-flex;align-items:center;gap:.3rem;text-decoration:none !important;padding:.05rem .4rem;border-radius:2px;background:var(--ink-soft);border:1px solid var(--line);transition:background .15s ease,border-color .15s ease,transform .2s var(--spring)}
+a.sig i{font-size:.72em;transition:transform .25s var(--spring)}
+a.sig:hover{border-color:var(--accent);background:var(--accent-soft);transform:translateY(-1px)}
+a.sig:hover i{transform:translate(2px,-2px)}
+
+/* ---------- Docket ---------- */
+.drow{position:relative;transition:background .15s ease,transform .3s var(--ease)}
+.drow::after{content:"\f061";font-family:"Font Awesome 6 Free";font-weight:900;position:absolute;right:.6rem;bottom:1.4rem;color:var(--accent-text);opacity:0;transform:translateX(-8px);transition:opacity .2s ease,transform .3s var(--spring)}
+article.drow::after{display:none}
+@media (hover:hover) and (pointer:fine){
+  a.drow:hover{transform:translateX(6px)}
+  a.drow:hover::after{opacity:1;transform:none}
+}
+.drow:hover .stamp{animation:wiggle .5s ease}
+@keyframes wiggle{25%{transform:rotate(calc(var(--tilt,-1.5deg) - 4deg))}75%{transform:rotate(calc(var(--tilt,-1.5deg) + 3deg))}}
+.motion-ok .docket .drow.pop{animation:rowIn .55s var(--ease) both;animation-delay:calc(var(--i,0) * .06s)}
+@keyframes rowIn{from{opacity:0;transform:translateY(14px)}}
+
+/* filter tabs: one sliding indicator */
+.tabs{position:relative}
+.tabs .tab-ink{position:absolute;left:0;bottom:-2px;height:3px;width:1px;background:var(--accent);transform-origin:left;pointer-events:none;transition:transform .45s var(--spring)}
+.tabs.has-ink .tab[aria-pressed="true"]{border-bottom-color:transparent}
+.tab .n{display:inline-block;transition:transform .3s var(--spring)}
+.tab[aria-pressed="true"] .n{transform:scale(1.2)}
+.empty .e-tile i{display:inline-block}
+.motion-ok .empty:not([hidden]) .e-tile i{animation:peek 1.2s var(--ease)}
+@keyframes peek{0%{transform:translateY(8px) scale(.8);opacity:0}50%{transform:translateY(-4px) rotate(-8deg)}100%{transform:none}}
+
+/* ---------- Comparison table ---------- */
+table.compare tbody tr{transition:background .15s ease}
+table.compare tbody tr:hover{background:var(--ink-soft)}
+table.compare td:last-child strong{background-image:linear-gradient(color-mix(in srgb, var(--accent) 22%, transparent),color-mix(in srgb, var(--accent) 22%, transparent));background-repeat:no-repeat;background-position:0 88%;background-size:100% .38em}
+.motion-ok table.compare:not(.is-in) td:last-child strong{background-size:0 .38em}
+.motion-ok table.compare.is-in td:last-child strong{transition:background-size .7s var(--ease);transition-delay:calc(var(--i,0) * .12s + .2s)}
+
+/* ---------- Procedure (how a case runs) ---------- */
+.proc li{position:relative}
+.proc .p-num{display:inline-grid;place-items:center;width:2.6rem;height:2.6rem;border-radius:50%;border:2px solid var(--accent);font-size:1.25rem;transition:transform .35s var(--spring),background .2s ease,color .2s ease}
+.proc li:hover .p-num{transform:rotate(-12deg) scale(1.08);background:var(--accent-bg);color:var(--on-accent);border-color:var(--accent-bg)}
+.motion-ok .proc:not(.is-in) li{opacity:0;transform:translateY(18px)}
+.motion-ok .proc.is-in li{transition:opacity .5s ease,transform .7s var(--ease);transition-delay:calc(var(--i,0) * .1s)}
+.motion-ok .proc:not(.is-in) .p-num{transform:scale(.3) rotate(-90deg)}
+.motion-ok .proc.is-in .p-num{transition:transform .6s var(--spring);transition-delay:calc(var(--i,0) * .1s + .15s)}
+.rule i{transition:transform .3s var(--spring)}
+.rule:hover i{transform:scale(1.3)}
+
+/* ---------- Statement ---------- */
+.statement .big .w{display:inline-block}
+@supports (animation-timeline: view()){
+  .motion-ok .statement .big .w{animation:wordInk linear both;animation-timeline:view();animation-range:entry 10% cover 40%}
+  @keyframes wordInk{from{opacity:.18;transform:translateY(.15em)}to{opacity:1;transform:none}}
+}
+
+/* ---------- Forms ---------- */
+.field input,.field select,.field textarea{transition:border-color .14s ease,box-shadow .2s ease,transform .2s var(--ease)}
+.field input:focus,.field select:focus,.field textarea:focus{transform:translateY(-1px);box-shadow:3px 3px 0 var(--accent)}
+.field label{transition:color .15s ease}
+.field:focus-within label{color:var(--accent-text)}
+.seg{position:relative;isolation:isolate}
+.seg .seg-ink{position:absolute;z-index:-1;top:0;bottom:0;left:0;width:1px;background:var(--accent-bg);transform-origin:left;transition:transform .45s var(--spring)}
+.seg.has-ink button{background:transparent}
+.seg.has-ink button[aria-pressed="true"]{background:transparent;color:var(--on-accent)}
+.seg.has-ink{background:var(--surface)}
+.motion-ok .form-note.show{animation:noteIn .6s var(--spring)}
+@keyframes noteIn{from{opacity:0;transform:translateY(10px) rotate(-1deg) scale(.97)}}
+.terms{box-shadow:var(--shadow-file);border-top:3px solid var(--second)}
+
+/* ---------- RECEIPTS: the money and the transactions, printed ---------- */
+.file.receipt{background:var(--surface);border:1px solid var(--line);border-top:none;box-shadow:none;margin-bottom:14px;filter:drop-shadow(5px 6px 0 color-mix(in srgb, var(--ink) 9%, transparent))}
+.file.receipt::after{content:"";position:absolute;left:-1px;right:-1px;bottom:-12px;height:12px;background:var(--surface);
+  -webkit-mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50%/16px 100%;
+          mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50%/16px 100%}
+.file.receipt::before{content:"";position:absolute;left:-10px;right:-10px;top:-7px;height:8px;border-radius:4px;background:var(--ink);z-index:var(--z-raised)}
+:root[data-mode="dark"] .file.receipt::before{background:var(--line)}
+.receipt .file-head{background:transparent;border-bottom:1.5px dashed var(--line);flex-direction:column;align-items:center;text-align:center;gap:.3rem;padding-top:1.4rem}
+.receipt .file-head .fh-no{font-size:.82rem;color:var(--ink);font-weight:600}
+.receipt .file-head .fh-no i{color:var(--accent-text)}
+.receipt .rc-sub{font-family:var(--font-mono);font-size:.66rem;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-2)}
+.receipt .file-sec{font-family:var(--font-mono);font-size:.84rem}
+.receipt .file-sec p.small{font-family:var(--font-body)}
+.receipt table.ledger,.receipt table.data{font-size:.82rem}
+.receipt table thead th{border-bottom:1.5px dashed var(--line)}
+.receipt table td{border-bottom:none;padding-top:.5rem;padding-bottom:.5rem}
+.receipt table td:first-child{position:relative}
+.receipt table.ledger tbody tr:not(.total) td:nth-child(2){color:var(--ink-2)}
+.receipt table.ledger tr.total td{border-top:1.5px dashed var(--ink);border-bottom:1.5px dashed var(--ink);font-size:.9rem;padding-top:.75rem;padding-bottom:.75rem}
+.receipt table.ledger tr.total td.num{color:var(--accent-text);font-size:1rem}
+.receipt table.data{counter-reset:tx}
+.receipt table.data tbody tr{counter-increment:tx;transition:background .15s ease}
+.receipt table.data tbody tr:hover{background:var(--ink-soft)}
+.receipt table.data tbody td:first-child::before{content:counter(tx,decimal-leading-zero);display:inline-block;width:1.9rem;color:var(--ink-2)}
+.receipt table.data tbody td:first-child{white-space:nowrap}
+.receipt table.data tbody td:last-child{text-align:right}
+.receipt table.data thead th:last-child{text-align:right}
+.rc-foot{display:flex;flex-direction:column;align-items:center;gap:.4rem;margin-top:1.1rem;padding-top:1rem;border-top:1.5px dashed var(--line)}
+.rc-barcode{display:flex;align-items:stretch;height:38px;gap:0;max-width:100%;overflow:hidden}
+.rc-barcode span{display:block;background:var(--ink);margin-right:1px}
+.rc-thanks{font-family:var(--font-mono);font-size:.64rem;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-2);text-align:center}
+.rc-paid{position:absolute;right:.55rem;top:.9rem;z-index:var(--z-stamp);display:grid;place-items:center;width:70px;height:70px;border-radius:50%;border:3px double var(--accent);color:var(--accent-text);font-family:var(--font-mono);font-weight:700;font-size:.52rem;letter-spacing:.12em;text-transform:uppercase;text-align:center;line-height:1.2;transform:rotate(-14deg);opacity:.85;pointer-events:none;background:color-mix(in srgb, var(--surface) 70%, transparent)}
+.rc-paid b{display:block;font-size:.85rem;letter-spacing:.08em}
+/* printing: the receipt feeds down out of its slot, line by line */
+.receipt .rc-paper{position:relative;overflow:hidden}
+.motion-ok .receipt:not(.is-in) .rc-paper > *{opacity:0;transform:translateY(-14px)}
+.motion-ok .receipt.is-in .rc-paper > *{transition:opacity .35s ease,transform .5s var(--ease)}
+.motion-ok .receipt.is-in .rc-paper > .file-sec{transition-delay:.2s}
+.motion-ok .receipt tbody tr{animation:printLine .4s steps(4,end) both;animation-play-state:paused}
+.motion-ok .receipt.is-in tbody tr{animation-play-state:running}
+.motion-ok .receipt tbody tr:nth-child(1){animation-delay:.3s}.motion-ok .receipt tbody tr:nth-child(2){animation-delay:.42s}
+.motion-ok .receipt tbody tr:nth-child(3){animation-delay:.54s}.motion-ok .receipt tbody tr:nth-child(4){animation-delay:.66s}
+.motion-ok .receipt tbody tr:nth-child(5){animation-delay:.78s}.motion-ok .receipt tbody tr:nth-child(6){animation-delay:.9s}
+.motion-ok .receipt tbody tr:nth-child(7){animation-delay:1.02s}.motion-ok .receipt tbody tr:nth-child(8){animation-delay:1.14s}
+.motion-ok .receipt tbody tr:nth-child(n+9){animation-delay:1.26s}
+@keyframes printLine{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+.motion-ok .receipt:not(.is-in) .rc-paid{opacity:0;transform:scale(2.2) rotate(-30deg)}
+.motion-ok .receipt.is-in .rc-paid{transition:opacity .2s ease 1.4s,transform .5s cubic-bezier(.2,1.4,.4,1) 1.4s}
+.motion-ok .receipt:not(.is-in) .rc-barcode span{transform:scaleY(0)}
+.motion-ok .receipt.is-in .rc-barcode span{transform-origin:bottom;transition:transform .4s var(--spring);transition-delay:calc(1.2s + var(--i,0) * 8ms)}
+.receipt:hover{filter:drop-shadow(7px 9px 0 color-mix(in srgb, var(--ink) 11%, transparent))}
+.receipt{transition:filter .25s ease,transform .3s var(--ease)}
+@media (hover:hover) and (pointer:fine){.receipt:hover{transform:rotate(-.4deg) translateY(-2px)}}
+
+/* home ledger (inside the case file): printed lines too */
+.file:not(.receipt) table.ledger td{border-bottom-style:dashed}
+table.ledger tr.total td.num{font-family:var(--font-mono)}
+
+/* ---------- Footer: a giant wordmark you can poke ---------- */
+.closing{position:relative;overflow:hidden;padding-bottom:0}
+.wordmark{display:flex;justify-content:center;font-family:var(--font-display);font-weight:600;font-size:clamp(4.4rem, 19vw, 15rem);line-height:.82;letter-spacing:-.04em;color:color-mix(in srgb, var(--ink) 9%, transparent);margin-top:2.4rem;user-select:none;padding-bottom:.08em}
+.wordmark span{display:inline-block;transition:transform .5s var(--spring),color .2s ease}
+.wordmark span:hover{transform:translateY(-.12em) rotate(-6deg);color:color-mix(in srgb, var(--accent) 55%, transparent)}
+.wordmark span.bounce{animation:letter .7s var(--spring)}
+@keyframes letter{30%{transform:translateY(-.2em) rotate(-8deg)}60%{transform:translateY(.03em) rotate(3deg)}}
+
+/* ---------- Cursor-aware glow on the most important panel ---------- */
+.spot{position:relative}
+
+/* ---------- Layout additions ---------- */
+@media (min-width:1024px){
+  .hero-grid{align-items:center}
+  .hero-text{grid-column:1 / 8}
+  .hero-side{grid-column:8 / 13 !important;align-self:center !important;border-left:none !important;padding-left:0 !important;margin-top:0}
+  .hero h1{font-size:clamp(2.6rem, 4.4vw, 4.4rem)}
+}
+
+/* ---------- Reduced motion: everything final, nothing loops ---------- */
+@media (prefers-reduced-motion: reduce){
+  .tape-track{animation:none}
+  .stage.current .st-dot{animation:none}
+  ::view-transition-old(root),::view-transition-new(root){animation:none !important}
+}

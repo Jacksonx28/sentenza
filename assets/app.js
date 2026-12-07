@@ -1,25 +1,31 @@
 // Sentenza v2 design build: theme switching, countdowns, window bars, filters.
-// No chain calls. No scroll-triggered motion: the page stands as written.
+// No chain calls. Motion lives in motion.js.
 (function () {
   var root = document.documentElement;
+  // Theme changes run through motion.js's circular reveal when it is loaded.
+  function swap(ev, apply) { if (window.sentenzaThemeSwap) window.sentenzaThemeSwap(ev, apply); else apply(); }
 
   // Colour direction switcher
   var swatches = document.querySelectorAll("[data-set-palette]");
   swatches.forEach(function (btn) {
     btn.setAttribute("aria-pressed", btn.dataset.setPalette === root.dataset.palette ? "true" : "false");
-    btn.addEventListener("click", function () {
-      root.dataset.palette = btn.dataset.setPalette;
-      try { localStorage.setItem("sentenza-palette", btn.dataset.setPalette); } catch (e) {}
-      swatches.forEach(function (b) { b.setAttribute("aria-pressed", b === btn ? "true" : "false"); });
+    btn.addEventListener("click", function (ev) {
+      swap(ev, function () {
+        root.dataset.palette = btn.dataset.setPalette;
+        try { localStorage.setItem("sentenza-palette", btn.dataset.setPalette); } catch (e) {}
+        swatches.forEach(function (b) { b.setAttribute("aria-pressed", b === btn ? "true" : "false"); });
+      });
     });
   });
 
   // Light / dark toggle
   var modeBtn = document.querySelector("[data-mode-toggle]");
   if (modeBtn) {
-    modeBtn.addEventListener("click", function () {
-      root.dataset.mode = root.dataset.mode === "dark" ? "light" : "dark";
-      try { localStorage.setItem("sentenza-mode", root.dataset.mode); } catch (e) {}
+    modeBtn.addEventListener("click", function (ev) {
+      swap(ev, function () {
+        root.dataset.mode = root.dataset.mode === "dark" ? "light" : "dark";
+        try { localStorage.setItem("sentenza-mode", root.dataset.mode); } catch (e) {}
+      });
     });
   }
 
