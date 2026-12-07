@@ -1,6 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-palette="oxblood" data-mode="light" data-type="software">
-<head>
+<html lang="en" data-palette="oxblood" data-mode="light" data-type="software"><head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Sentenza: A result is only a claim until the window closes</title>
@@ -46,7 +45,7 @@
         <button class="swatch" data-set-palette="oxblood" aria-pressed="true" aria-label="Oxblood Court" title="Oxblood Court"></button>
         <button class="swatch" data-set-palette="indigo" aria-pressed="false" aria-label="Indigo Docket" title="Indigo Docket"></button>
       </div>
-      <button class="mode-toggle" data-mode-toggle aria-label="Toggle dark mode">
+      <button class="mode-toggle" data-mode-toggle="" aria-label="Toggle dark mode">
         <i class="fa-solid fa-moon icon-moon" aria-hidden="true"></i>
         <i class="fa-solid fa-sun icon-sun" aria-hidden="true"></i>
       </button>
@@ -69,18 +68,13 @@
         <h1 class="enter" style="--d:.08">A result is only a claim until the <em>window closes.</em></h1>
         <p class="lede enter" style="--d:.16">On the pm-AMM, the wallet that creates a market also settles it, and can name itself the winner. Sentenza removes that power. Outcomes are proposed against a bond, checked against the price print at expiry, and paid only after a public window in which anyone can object. The print is Pyth's by design; this devnet build currently reads a tagged public fallback while Pyth Hermes requires an API key, and every case page names the source it used.</p>
         <div class="hero-actions enter" style="--d:.24">
-          <a class="btn btn-primary" href="case.html">Read the settled case <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+          <a class="btn btn-primary" href="case.html?case=SZ-2002">Read the settled case <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
           <a class="btn btn-ghost" href="markets.html">Browse the docket</a>
         </div>
       </div>
       <aside class="hero-side enter" style="--d:.32" aria-label="The most recent settled case">
         <p class="hs-title">Most recent ruling</p>
-        <dl>
-          <div class="kv"><dt>Case</dt><dd>SZ-2001 · SOL above $62.33</dd></div>
-          <div class="kv"><dt>State</dt><dd>Ruled NO · Settled</dd></div>
-          <div class="kv"><dt>Bonds</dt><dd>Proposer bond forfeited · Disputer paid 100 mUSDC</dd></div>
-          <div class="kv"><dt>Winner claim</dt><dd>20.173291 mUSDC</dd></div>
-        </dl>
+        <dl><div class="kv"><dt>Case</dt><dd>SZ-2002 · SOL above $62.61</dd></div><div class="kv"><dt>State</dt><dd>Ruled YES · Settled</dd></div><div class="kv"><dt>Bonds</dt><dd>Proposer bond forfeited · Disputer paid 100 mUSDC</dd></div><div class="kv"><dt>Winner claim</dt><dd>19.022605 mUSDC</dd></div></dl>
       </aside>
     </div>
   </div>
@@ -89,54 +83,42 @@
     <div class="wrap">
       <div class="sec-head">
         <h2>The most recent case</h2>
-        <p>Case SZ-2001, complete. A wrong proposal was bonded, disputed, and overruled by the named admin, and every line of the record is public.</p>
+        <p>Case SZ-2002, complete. The proposal, the evidence, the dispute and the ruling are all on the record, and the full file is on the case page.</p>
       </div>
 
-      <article class="file" aria-label="Case file SZ-2001">
+      <article class="file" aria-label="Case file SZ-2002">
         <div class="file-head">
-          <span class="fh-no"><i class="fa-solid fa-file-lines" aria-hidden="true"></i> Case file SZ-2001 · Opened 7 Dec, 08:14 UTC</span>
-          <span class="stamp stamp-settled"><i class="fa-solid fa-stamp" aria-hidden="true"></i> Ruled NO · Settled</span>
+          <span class="fh-no"><i class="fa-solid fa-file-lines" aria-hidden="true"></i> Case file SZ-2002 · Opened 7 Dec, 08:43 UTC</span>
+          <span class="stamp stamp-settled"><i class="fa-solid fa-stamp" aria-hidden="true"></i> Ruled YES · Settled</span>
         </div>
 
         <div class="file-sec">
-          <p class="file-q">Will SOL close above $62.33 at expiry?</p>
-          <p class="file-meta">Price market · Strike $62.33 · Feed: SOL/USD · Created through Sentenza, resolver authority held by Sentenza and verified onchain · Trading ended 7 Dec, 08:25 UTC</p>
+          <p class="file-q">Will SOL close above $62.61 at expiry?</p>
+          <p class="file-meta">Price market · Strike $62.61 · Feed: SOL/USD · Created through Sentenza, resolver authority held by Sentenza and verified onchain · Trading ended 7 Dec, 08:54 UTC</p>
         </div>
 
         <div class="file-sec">
           <h3>What the feed says</h3>
-          <div class="scale" role="img" aria-label="Strike $62.33. Print $62.18. The feed settles NO.">
-            <div class="scale-strike" style="left:51.9%"><span>Strike $62.33</span></div>
-            <div class="scale-print" style="left:48.0%"><span class="val"><small>Print at expiry</small>$62.18</span><span class="dot"></span></div>
-            <div class="scale-track"></div>
-            <span class="scale-min">$60.31</span><span class="scale-max">$64.20</span>
-          </div>
-          <p class="scale-verdict">The print sits <strong>$0.15 below the strike</strong>, so the feed settles NO. The proposal on record says YES.</p>
-          <div class="flag-note">
-            <i class="fa-solid fa-flag" aria-hidden="true"></i>
-            <span><strong>Feed check: proposal contradicted.</strong> The feed printed $62.18 at expiry (Kraken public ticker, the fallback while Pyth Hermes needs an API key), which settles NO. The proposal says YES. The flag is public from the minute the proposal lands, and it is part of the evidence the ruling reads.</span>
-          </div>
+          <div class="scale" role="img" aria-label="Strike $62.61. Print $62.70. The feed settles YES."><div class="scale-track"><div class="scale-zone zone-below" style="width:48.8%"></div><div class="scale-zone zone-above" style="left:48.8%"></div></div><div class="scale-strike" style="left:48.8%" data-align="center"><span class="scale-strike-tick"></span><span class="scale-strike-label">Strike $62.61</span></div><div class="scale-print" style="left:51.1%" data-align="center"><span class="scale-print-label"><small>Print at expiry</small><span class="scale-print-row"><span class="scale-print-val">$62.70</span><span class="scale-chip chip-up"><i class="fa-solid fa-arrow-trend-up" aria-hidden="true"></i> +$0.09 above the strike</span></span></span><span class="scale-print-stem"></span><span class="scale-pin"></span></div><span class="scale-min">$60.73</span><span class="scale-max">$64.58</span></div>
+          <p class="scale-verdict">The print sits <strong>$0.09 above the strike</strong>, so the feed settles YES. The proposal on record says NO.</p>
+          <div class="flag-note"><i class="fa-solid fa-flag" aria-hidden="true"></i><span><strong>Feed check: proposal contradicted.</strong> The feed printed $62.70 at expiry (Kraken public ticker (fallback while Pyth Hermes needs an API key)), which settles YES. The proposal says NO. The flag is public from the minute the proposal lands, and it is part of the evidence the ruling reads.</span></div>
         </div>
 
         <div class="file-sec">
           <h3>The money at stake</h3>
           <table class="ledger">
             <thead><tr><th scope="col">Bond</th><th scope="col">Posted by</th><th scope="col" class="num">Amount</th></tr></thead>
-            <tbody>
-              <tr><td>Proposer bond<span class="sub">Outcome proposed: YES</span></td><td class="mono">45Zr…4pZo<span class="sub">7 Dec, 08:25 UTC</span></td><td class="num">50 mUSDC</td></tr>
-              <tr><td>Dispute bond<span class="sub">Disputes the proposal, backs NO</span></td><td class="mono">GEeH…X16Z<span class="sub">7 Dec, 08:25 UTC</span></td><td class="num">50 mUSDC</td></tr>
-              <tr class="total"><td colspan="2">Paid to the disputer: own bond back plus the forfeited proposer bond</td><td class="num">100 mUSDC</td></tr>
-            </tbody>
+            <tbody><tr><td>Proposer bond<span class="sub">Outcome proposed: NO</span></td><td class="mono">45Zr…4pZo<span class="sub">7 Dec, 08:54 UTC</span></td><td class="num">50 mUSDC</td></tr><tr><td>Dispute bond<span class="sub">Disputes the proposal</span></td><td class="mono">GEeH…X16Z<span class="sub">7 Dec, 08:54 UTC</span></td><td class="num">50 mUSDC</td></tr><tr class="total"><td colspan="2">Paid to the disputer: own bond back plus the forfeited proposer bond</td><td class="num">100 mUSDC</td></tr></tbody>
           </table>
-          <div data-window data-window-total="10">
+          <div data-window="" data-window-total="10">
             <div class="cd-row">
               <span class="cd-label"><i class="fa-solid fa-clock" aria-hidden="true"></i> Dispute window</span>
               <span class="cd-time">Closed</span>
             </div>
             <div class="winbar" aria-hidden="true"><div class="winbar-fill" style="width:100%"></div></div>
-            <div class="winbar-labels"><span>Opened 7 Dec, 08:25 UTC</span><span>Ruled NO · Settled 7 Dec, 08:25 UTC</span></div>
+            <div class="winbar-labels"><span>Opened 7 Dec, 08:54 UTC</span><span>Ruled YES · Settled 7 Dec, 08:54 UTC</span></div>
           </div>
-          <p style="margin-top:1.3rem"><a href="case.html">Open the full case file <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a></p>
+          <p style="margin-top:1.3rem"><a href="case.html?case=SZ-2002">Open the full case file <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a></p>
         </div>
       </article>
     </div>
@@ -185,7 +167,7 @@
         <p>Settled cases keep their full record: the proposal, the evidence, the window, the ruling and the transactions.</p>
       </div>
       <div class="docket">
-        <a class="drow" href="case.html">
+        <a class="drow" href="case.html?case=SZ-2001">
           <div class="drow-top"><span class="drow-no">Case SZ-2001 · Settled 7 Dec, 08:25 UTC</span><span class="stamp stamp-settled"><i class="fa-solid fa-stamp" aria-hidden="true"></i> Settled</span></div>
           <h3>Will SOL close above $62.33 at expiry?</h3>
           <p class="verdict-line"><i class="fa-solid fa-gavel" aria-hidden="true"></i><span><strong>Ruled NO.</strong> The proposal claimed YES against a print of $62.18, below the $62.33 strike. The proposer's 50 mUSDC bond was forfeited, the disputer was paid 100 mUSDC, and the NO winner claimed 20.173291 mUSDC.</span></p>
@@ -226,10 +208,10 @@
       </nav>
     </div>
     <p class="fineprint">Sentenza is a resolution layer for pm-AMM prediction markets on Solana. Markets shown run on devnet with mock USDC while the product is in development. Sentenza only referees markets created through Sentenza.</p>
-    <p class="footer-mark" aria-hidden="true">Sentenza</p>
   </div>
 </footer>
 <script src="assets/app.js"></script>
 <script src="assets/live.js"></script>
-</body>
-</html>
+
+
+</body></html>

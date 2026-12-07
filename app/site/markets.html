@@ -1,6 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-palette="oxblood" data-mode="light" data-type="software">
-<head>
+<html lang="en" data-palette="oxblood" data-mode="light" data-type="software"><head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>The docket · Sentenza</title>
@@ -46,7 +45,7 @@
         <button class="swatch" data-set-palette="oxblood" aria-pressed="true" aria-label="Oxblood Court" title="Oxblood Court"></button>
         <button class="swatch" data-set-palette="indigo" aria-pressed="false" aria-label="Indigo Docket" title="Indigo Docket"></button>
       </div>
-      <button class="mode-toggle" data-mode-toggle aria-label="Toggle dark mode">
+      <button class="mode-toggle" data-mode-toggle="" aria-label="Toggle dark mode">
         <i class="fa-solid fa-moon icon-moon" aria-hidden="true"></i>
         <i class="fa-solid fa-sun icon-sun" aria-hidden="true"></i>
       </button>
@@ -77,19 +76,13 @@
         <button class="tab" data-filter="settled" aria-pressed="false">Settled<span class="n">1</span></button>
       </div>
 
-      <div class="docket" style="border-top:none">
-        <a class="drow" href="case.html?case=SZ-2001" data-status="settled">
-          <div class="drow-top"><span class="drow-no">Case SZ-2001 · Price market · Strike $62.33</span><span class="stamp stamp-settled"><i class="fa-solid fa-stamp" aria-hidden="true"></i> Ruled NO · Settled</span></div>
-          <h3>Will SOL close above $62.33 at expiry?</h3>
-          <p class="next"><i class="fa-solid fa-file-lines" aria-hidden="true"></i><span><strong>Ruled NO.</strong> Proposal overruled: escrow paid the disputer 100 mUSDC (own bond back + the proposer's bond forfeited). Settled 7 Dec, 08:25 UTC.</span></p>
-        </a>
-      </div>
+      <div class="docket" style="border-top:none"><a class="drow" href="case.html?case=SZ-2002" data-status="settled"><div class="drow-top"><span class="drow-no">Case SZ-2002 · Price market · Strike $62.61</span><span class="stamp stamp-settled"><i class="fa-solid fa-stamp" aria-hidden="true"></i> Ruled YES · Settled</span></div><h3>Will SOL close above $62.61 at expiry?</h3><p class="next"><i class="fa-solid fa-file-lines" aria-hidden="true"></i><span><strong>Ruled YES.</strong> Proposal overruled: escrow paid the disputer 100 mUSDC (own bond back + the proposer's bond forfeited). Settled 7 Dec, 08:54 UTC.</span></p></a></div>
 
-      <div class="empty" data-empty-state hidden>
+      <div class="empty" data-empty-state="" hidden="">
         <div class="e-tile"><i class="fa-regular fa-folder-open" aria-hidden="true"></i></div>
         <h3>No markets in this state</h3>
         <p>Nothing on the docket matches this filter right now. Markets move states as trading ends, windows open and rulings land, so this list changes through the day.</p>
-        <button class="btn btn-ghost" type="button" data-filter-reset>Show all markets</button>
+        <button class="btn btn-ghost" type="button" data-filter-reset="">Show all markets</button>
       </div>
 
       <p class="muted small" style="margin-top:1.6rem">Only markets created through Sentenza appear on this docket. Markets opened elsewhere on the pm-AMM keep their own authority and are not listed, because Sentenza cannot referee them.</p>
@@ -111,10 +104,10 @@
       </nav>
     </div>
     <p class="fineprint">Sentenza is a resolution layer for pm-AMM prediction markets on Solana. Markets shown run on devnet with mock USDC while the product is in development. Sentenza only referees markets created through Sentenza.</p>
-    <p class="footer-mark" aria-hidden="true">Sentenza</p>
   </div>
 </footer>
 <script src="assets/app.js"></script>
 <script src="assets/live.js"></script>
-</body>
-</html>
+
+
+</body></html>
