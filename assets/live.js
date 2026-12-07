@@ -596,6 +596,102 @@
       : "The most recent case on file, recorded by the resolver service. Every market created through Sentenza carries the Sentenza resolver as its resolution authority.";
   }
 
+  // ---------- index.html (home: featured case + hero ruling card) ----------
+  function renderHome(cs) {
+    var s = cs.steps;
+    var settled = cs.status === "settled" || Boolean(s.settlement);
+    var outcome = s.resolve ? s.resolve.outcome : (s.ruling ? s.ruling.outcome : null);
+
+    var cta = $(".hero-actions .btn-primary");
+    if (cta) {
+      cta.href = (settled ? "case.html?case=" : "market.html?case=") + cs.id;
+      cta.innerHTML = (settled ? "Read the settled case " : "Read the open case ") + '<i class="fa-solid fa-arrow-right" aria-hidden="true"></i>';
+    }
+
+    var aside = $(".hero-side");
+    if (aside) {
+      aside.setAttribute("aria-label", settled ? "The most recent settled case" : "The case open now");
+      var hsT = $(".hs-title", aside);
+      if (hsT) hsT.textContent = settled ? "Most recent ruling" : "On the docket now";
+      var adl = $("dl", aside);
+      if (adl) {
+        var rows = '<div class="kv"><dt>Case</dt><dd>' + cs.id + " · SOL above " + fmtP(cs.strike) + "</dd></div>";
+        rows += '<div class="kv"><dt>State</dt><dd>' + (settled && outcome ? "Ruled " + outcome.toUpperCase() + " · Settled" : esc(cs.status)) + "</dd></div>";
+        if (s.settlement && s.dispute && s.ruling && !s.ruling.proposalUpheld) rows += '<div class="kv"><dt>Bonds</dt><dd>Proposer bond forfeited · Disputer paid ' + fmtM(s.settlement.amount) + " mUSDC</dd></div>";
+        else if (s.settlement) rows += '<div class="kv"><dt>Bonds</dt><dd>Settled · ' + fmtM(s.settlement.amount) + " mUSDC paid out of escrow</dd></div>";
+        else if (s.proposal) rows += '<div class="kv"><dt>Bonds</dt><dd>' + fmtM(s.proposal.bond + (s.dispute ? s.dispute.bond : 0)) + " mUSDC held in escrow</dd></div>";
+        if (s.claims) rows += '<div class="kv"><dt>Winner claim</dt><dd>' + fmtM(s.claims.winner.paid) + " mUSDC</dd></div>";
+        adl.innerHTML = rows;
+      }
+    }
+
+    var file = $("main article.file");
+    if (!file) return;
+    var section = file.closest("section");
+    if (section) {
+      section.setAttribute("aria-label", settled ? "The most recent settled case" : "The case open now");
+      var h2 = $(".sec-head h2", section);
+      if (h2) h2.textContent = settled ? "The most recent case" : "The case open now";
+      var intro = $(".sec-head p", section);
+      if (intro) intro.textContent = settled
+        ? "Case " + cs.id + ", complete. The proposal, the evidence, the dispute and the ruling are all on the record, and the full file is on the case page."
+        : "Case " + cs.id + ", as it stands. This file is what the ruling reads, and every line of it is public while the window runs.";
+    }
+    file.setAttribute("aria-label", "Case file " + cs.id);
+    var fhNo = $(".fh-no", file);
+    if (fhNo) fhNo.innerHTML = '<i class="fa-solid fa-file-lines" aria-hidden="true"></i> Case file ' + cs.id + " · Opened " + fmtT(cs.createdAt);
+    var fhStamp = $(".file-head .stamp", file);
+    if (fhStamp) fhStamp.outerHTML = stampHTML(cs);
+    var fq = $(".file-q", file);
+    if (fq) fq.textContent = cs.question;
+    var fm = $(".file-meta", file);
+    if (fm) fm.textContent = "Price market · Strike " + fmtP(cs.strike) + " · Feed: SOL/USD · Created through Sentenza, resolver authority held by Sentenza" + (cs.authorityIsResolver ? " and verified onchain" : "") + " · Trading ended " + fmtT(cs.endTs);
+
+    var print = s.expiryPrice ? s.expiryPrice.price : cs.priceAtCreate.price;
+    var sc = scaleHTML(cs, print, s.expiryPrice ? "Print at expiry" : "Latest print");
+    var scaleEl = $(".scale", file);
+    if (scaleEl) { scaleEl.innerHTML = sc.html; scaleEl.setAttribute("aria-label", "Strike " + fmtP(cs.strike) + ". Print " + fmtP(print) + ". The feed settles " + sc.verdict + "."); }
+    var verdictEl = $(".scale-verdict", file);
+    if (verdictEl) verdictEl.innerHTML = "The print sits <strong>" + fmtP(sc.diff) + " " + (sc.above ? "above" : "below") + " the strike</strong>, so the feed settles " + sc.verdict + "." + (s.proposal ? " The proposal on record says " + s.proposal.outcome.toUpperCase() + "." : "");
+    var flag = $(".flag-note", file);
+    if (flag && s.proposal && s.expiryPrice) {
+      flag.innerHTML = s.proposal.agreesWithFeed
+        ? '<i class="fa-solid fa-circle-check" aria-hidden="true"></i><span><strong>Feed check: proposal agrees.</strong> The feed printed ' + fmtP(s.expiryPrice.price) + " at expiry, settling " + s.expiryPrice.correctOutcome.toUpperCase() + ", and the proposal says the same.</span>"
+        : '<i class="fa-solid fa-flag" aria-hidden="true"></i><span><strong>Feed check: proposal contradicted.</strong> The feed printed ' + fmtP(s.expiryPrice.price) + " at expiry (" + esc(sourceLabel(s.expiryPrice.source)) + "), which settles " + s.expiryPrice.correctOutcome.toUpperCase() + ". The proposal says " + s.proposal.outcome.toUpperCase() + ". The flag is public from the minute the proposal lands, and it is part of the evidence the ruling reads.</span>";
+    }
+
+    var tbody = $("tbody", file);
+    if (tbody && s.proposal) {
+      var brows = '<tr><td>Proposer bond<span class="sub">Outcome proposed: ' + s.proposal.outcome.toUpperCase() + '</span></td><td class="mono">' + short(s.proposal.by) + '<span class="sub">' + fmtT(s.proposal.at) + '</span></td><td class="num">' + fmtM(s.proposal.bond) + " mUSDC</td></tr>";
+      if (s.dispute) brows += '<tr><td>Dispute bond<span class="sub">Disputes the proposal</span></td><td class="mono">' + short(s.dispute.by) + '<span class="sub">' + fmtT(s.dispute.at) + '</span></td><td class="num">' + fmtM(s.dispute.bond) + " mUSDC</td></tr>";
+      if (s.settlement) brows += '<tr class="total"><td colspan="2">' + (s.dispute && s.ruling && !s.ruling.proposalUpheld ? "Paid to the disputer: own bond back plus the forfeited proposer bond" : "Paid out of escrow") + '</td><td class="num">' + fmtM(s.settlement.amount) + " mUSDC</td></tr>";
+      else brows += '<tr class="total"><td colspan="2">Held in escrow until the ruling</td><td class="num">' + fmtM(s.proposal.bond + (s.dispute ? s.dispute.bond : 0)) + " mUSDC</td></tr>";
+      tbody.innerHTML = brows;
+    }
+
+    var winBox = $("[data-window]", file);
+    if (winBox) {
+      var labels = $$(".winbar-labels span", winBox);
+      if (s.proposal && !s.ruling) {
+        winBox.dataset.windowTotal = Math.round(cs.windowSecs / 60);
+        if (labels[0]) labels[0].textContent = "Opened " + fmtT(s.proposal.at);
+        if (labels[1]) labels[1].textContent = "Closes " + fmtT(s.proposal.windowClosesAt);
+        setCountdown(Math.floor(new Date(s.proposal.windowClosesAt).getTime() / 1000), "Time left to dispute");
+      } else if (settled) {
+        var cdLabel = $(".cd-label", winBox);
+        if (cdLabel) cdLabel.innerHTML = '<i class="fa-solid fa-clock" aria-hidden="true"></i> Dispute window';
+        var cdTime = $(".cd-time", winBox);
+        if (cdTime) { cdTime.textContent = "Closed"; cdTime.removeAttribute("data-countdown-min"); }
+        var fill = $(".winbar-fill", winBox);
+        if (fill) fill.style.width = "100%";
+        if (labels[0] && s.proposal) labels[0].textContent = "Opened " + fmtT(s.proposal.at);
+        if (labels[1]) labels[1].textContent = outcome ? "Ruled " + outcome.toUpperCase() + " · Settled " + fmtT(s.settlement ? s.settlement.at : s.resolve.at) : "Window closed";
+      }
+    }
+    var fullLink = $$("a", file).filter(function (a) { return /full case file/.test(a.textContent); })[0];
+    if (fullLink) fullLink.href = (settled ? "case.html?case=" : "market.html?case=") + cs.id;
+  }
+
   // ---------- create.html ----------
   function renderCreate() {
     var form = $("form");
@@ -634,6 +730,7 @@
       banner();
       if (page === "markets.html") { renderMarkets(); return; }
       if (page === "create.html") { renderCreate(); return; }
+      if (page === "index.html") { var hcs = pickCase(); if (hcs) renderHome(hcs); return; }
       if (page !== "market.html" && page !== "case.html") return;
       var cs = pickCase();
       if (!cs) return;
