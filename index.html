@@ -26,6 +26,7 @@
 <link rel="stylesheet" href="assets/fonts.css">
 <link rel="stylesheet" href="assets/fontawesome/css/all.min.css">
 <link rel="stylesheet" href="assets/styles.css">
+<link rel="stylesheet" href="assets/live.css">
 </head>
 <body>
 <div class="jurisdiction"><div class="wrap"><span>Solana devnet</span><span>Amounts in mUSDC (mock USDC)</span></div></div>
@@ -68,52 +69,52 @@
         <h1 class="enter" style="--d:.08">A result is only a claim until the <em>window closes.</em></h1>
         <p class="lede enter" style="--d:.16">On the pm-AMM, the wallet that creates a market also settles it, and can name itself the winner. Sentenza removes that power. Outcomes are proposed against a bond, checked against the Pyth price feed, and paid only after a public window in which anyone can object.</p>
         <div class="hero-actions enter" style="--d:.24">
-          <a class="btn btn-primary" href="market.html">Read the open case <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+          <a class="btn btn-primary" href="case.html">Read the settled case <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
           <a class="btn btn-ghost" href="markets.html">Browse the docket</a>
         </div>
       </div>
-      <aside class="hero-side enter" style="--d:.32" aria-label="The case open now">
-        <p class="hs-title">On the docket now</p>
+      <aside class="hero-side enter" style="--d:.32" aria-label="The most recent settled case">
+        <p class="hs-title">Most recent ruling</p>
         <dl>
-          <div class="kv"><dt>Case</dt><dd>SZ-1051 · SOL above $140</dd></div>
-          <div class="kv"><dt>State</dt><dd>Disputed, ruling pending</dd></div>
-          <div class="kv"><dt>Held in escrow</dt><dd>1,000 mUSDC</dd></div>
-          <div class="kv"><dt>Window closes</dt><dd>5 Dec, 15:07 UTC</dd></div>
+          <div class="kv"><dt>Case</dt><dd>SZ-2001 · SOL above $62.33</dd></div>
+          <div class="kv"><dt>State</dt><dd>Ruled NO · Settled</dd></div>
+          <div class="kv"><dt>Bonds</dt><dd>Proposer bond forfeited · Disputer paid 100 mUSDC</dd></div>
+          <div class="kv"><dt>Winner claim</dt><dd>20.173291 mUSDC</dd></div>
         </dl>
       </aside>
     </div>
   </div>
 
-  <section aria-label="The case open now" style="padding-top:0">
+  <section aria-label="The most recent settled case" style="padding-top:0">
     <div class="wrap">
       <div class="sec-head">
-        <h2>The case open now</h2>
-        <p>Case SZ-1051, as it stands. This file is what the panel rules on, and every line of it is public while the window runs.</p>
+        <h2>The most recent case</h2>
+        <p>Case SZ-2001, complete. A wrong proposal was bonded, disputed, and overruled by the named admin, and every line of the record is public.</p>
       </div>
 
-      <article class="file" aria-label="Case file SZ-1051">
+      <article class="file" aria-label="Case file SZ-2001">
         <div class="file-head">
-          <span class="fh-no"><i class="fa-solid fa-file-lines" aria-hidden="true"></i> Case file SZ-1051 · Opened 5 Dec, 09:12 UTC</span>
-          <span class="stamp stamp-disputed"><i class="fa-solid fa-gavel" aria-hidden="true"></i> Disputed</span>
+          <span class="fh-no"><i class="fa-solid fa-file-lines" aria-hidden="true"></i> Case file SZ-2001 · Opened 7 Dec, 08:14 UTC</span>
+          <span class="stamp stamp-settled"><i class="fa-solid fa-stamp" aria-hidden="true"></i> Ruled NO · Settled</span>
         </div>
 
         <div class="file-sec">
-          <p class="file-q">Will SOL close above $140 on 5 Dec, 14:00 UTC?</p>
-          <p class="file-meta">Price market · Strike $140.00 · Feed: Pyth SOL/USD · Created through Sentenza, resolver authority held by Sentenza · Trading ended 14:00 UTC</p>
+          <p class="file-q">Will SOL close above $62.33 at expiry?</p>
+          <p class="file-meta">Price market · Strike $62.33 · Feed: SOL/USD · Created through Sentenza, resolver authority held by Sentenza and verified onchain · Trading ended 7 Dec, 08:25 UTC</p>
         </div>
 
         <div class="file-sec">
           <h3>What the feed says</h3>
-          <div class="scale" role="img" aria-label="Pyth printed 143 dollars 87 at expiry. The strike is 140 dollars. The print is above the strike, so the feed settles YES.">
-            <div class="scale-strike" style="left:33.3%"><span>Strike $140.00</span></div>
-            <div class="scale-print" style="left:59.1%"><span class="val"><small>Pyth at expiry</small>$143.87</span><span class="dot"></span></div>
+          <div class="scale" role="img" aria-label="Strike $62.33. Print $62.18. The feed settles NO.">
+            <div class="scale-strike" style="left:51.9%"><span>Strike $62.33</span></div>
+            <div class="scale-print" style="left:48.0%"><span class="val"><small>Print at expiry</small>$62.18</span><span class="dot"></span></div>
             <div class="scale-track"></div>
-            <span class="scale-min">$135</span><span class="scale-max">$150</span>
+            <span class="scale-min">$60.31</span><span class="scale-max">$64.20</span>
           </div>
-          <p class="scale-verdict">The print sits <strong>$3.87 above the strike</strong>, so the feed settles YES. The proposal on record says NO.</p>
+          <p class="scale-verdict">The print sits <strong>$0.15 below the strike</strong>, so the feed settles NO. The proposal on record says YES.</p>
           <div class="flag-note">
             <i class="fa-solid fa-flag" aria-hidden="true"></i>
-            <span><strong>Flagged in public.</strong> The proposal contradicts the feed print. The flag settles nothing by itself; it tells every reader, and the panel, where to look.</span>
+            <span><strong>Feed check: proposal contradicted.</strong> The feed printed $62.18 at expiry (Kraken public ticker, the fallback while Pyth Hermes needs an API key), which settles NO. The proposal says YES. The flag is public from the minute the proposal lands, and it is part of the evidence the ruling reads.</span>
           </div>
         </div>
 
@@ -122,20 +123,20 @@
           <table class="ledger">
             <thead><tr><th scope="col">Bond</th><th scope="col">Posted by</th><th scope="col" class="num">Amount</th></tr></thead>
             <tbody>
-              <tr><td>Proposer bond<span class="sub">Outcome proposed: NO</span></td><td class="mono">7xKp…3fQd<span class="sub">5 Dec, 14:07 UTC</span></td><td class="num">500 mUSDC</td></tr>
-              <tr><td>Dispute bond<span class="sub">Disputes the proposal, backs YES</span></td><td class="mono">Hq2m…9Za1<span class="sub">5 Dec, 14:19 UTC</span></td><td class="num">500 mUSDC</td></tr>
-              <tr class="total"><td colspan="2">Held in escrow until the ruling</td><td class="num">1,000 mUSDC</td></tr>
+              <tr><td>Proposer bond<span class="sub">Outcome proposed: YES</span></td><td class="mono">45Zr…4pZo<span class="sub">7 Dec, 08:25 UTC</span></td><td class="num">50 mUSDC</td></tr>
+              <tr><td>Dispute bond<span class="sub">Disputes the proposal, backs NO</span></td><td class="mono">GEeH…X16Z<span class="sub">7 Dec, 08:25 UTC</span></td><td class="num">50 mUSDC</td></tr>
+              <tr class="total"><td colspan="2">Paid to the disputer: own bond back plus the forfeited proposer bond</td><td class="num">100 mUSDC</td></tr>
             </tbody>
           </table>
-          <div data-window data-window-total="60">
+          <div data-window data-window-total="10">
             <div class="cd-row">
-              <span class="cd-label"><i class="fa-solid fa-clock" aria-hidden="true"></i> Time left to dispute</span>
-              <span class="cd-time" data-countdown-min="47">47m 00s</span>
+              <span class="cd-label"><i class="fa-solid fa-clock" aria-hidden="true"></i> Dispute window</span>
+              <span class="cd-time">Closed</span>
             </div>
-            <div class="winbar" aria-hidden="true"><div class="winbar-fill"></div></div>
-            <div class="winbar-labels"><span>Window opened 14:07 UTC</span><span>Closes 15:07 UTC</span></div>
+            <div class="winbar" aria-hidden="true"><div class="winbar-fill" style="width:100%"></div></div>
+            <div class="winbar-labels"><span>Opened 7 Dec, 08:25 UTC</span><span>Ruled NO · Settled 7 Dec, 08:25 UTC</span></div>
           </div>
-          <p style="margin-top:1.3rem"><a href="market.html">Open the full case file <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a></p>
+          <p style="margin-top:1.3rem"><a href="case.html">Open the full case file <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a></p>
         </div>
       </article>
     </div>
@@ -185,20 +186,20 @@
       </div>
       <div class="docket">
         <a class="drow" href="case.html">
-          <div class="drow-top"><span class="drow-no">Case SZ-1042 · Settled 4 Dec, 23:41 UTC</span><span class="stamp stamp-settled"><i class="fa-solid fa-stamp" aria-hidden="true"></i> Settled</span></div>
-          <h3>BTC above $91,000 at 4 Dec, 20:00 UTC?</h3>
-          <p class="verdict-line"><i class="fa-solid fa-gavel" aria-hidden="true"></i><span><strong>Ruled NO.</strong> The proposal claimed YES against a Pyth print of $89,204.11, and the proposer's 750 mUSDC bond was paid to the disputer.</span></p>
+          <div class="drow-top"><span class="drow-no">Case SZ-2001 · Settled 7 Dec, 08:25 UTC</span><span class="stamp stamp-settled"><i class="fa-solid fa-stamp" aria-hidden="true"></i> Settled</span></div>
+          <h3>Will SOL close above $62.33 at expiry?</h3>
+          <p class="verdict-line"><i class="fa-solid fa-gavel" aria-hidden="true"></i><span><strong>Ruled NO.</strong> The proposal claimed YES against a print of $62.18, below the $62.33 strike. The proposer's 50 mUSDC bond was forfeited, the disputer was paid 100 mUSDC, and the NO winner claimed 20.173291 mUSDC.</span></p>
         </a>
-        <a class="drow" href="case.html">
-          <div class="drow-top"><span class="drow-no">Case SZ-1037 · Settled 4 Dec, 14:05 UTC</span><span class="stamp stamp-settled"><i class="fa-solid fa-stamp" aria-hidden="true"></i> Settled</span></div>
-          <h3>SOL above $138 at 4 Dec, 12:00 UTC?</h3>
-          <p class="verdict-line"><i class="fa-solid fa-gavel" aria-hidden="true"></i><span><strong>Ruled YES.</strong> The proposal matched the Pyth print of $141.20, nobody disputed it, and the bond went back to the proposer with its reward.</span></p>
-        </a>
-        <a class="drow" href="case.html">
-          <div class="drow-top"><span class="drow-no">Case SZ-1029 · Settled 3 Dec, 18:20 UTC</span><span class="stamp stamp-settled"><i class="fa-solid fa-stamp" aria-hidden="true"></i> Settled</span></div>
-          <h3>Will the CPI print come in under 2.8%?</h3>
-          <p class="verdict-line"><i class="fa-solid fa-gavel" aria-hidden="true"></i><span><strong>Ruled on the published figure.</strong> No price feed covers this question, so the panel read the release itself, and their working is printed in the case file.</span></p>
-        </a>
+        <article class="drow">
+          <div class="drow-top"><span class="drow-no">Devnet proof run · Disputed path · 4 Dec</span><span class="stamp stamp-settled"><i class="fa-solid fa-stamp" aria-hidden="true"></i> Settled</span></div>
+          <h3>SOL above $64.54?</h3>
+          <p class="verdict-line"><i class="fa-solid fa-gavel" aria-hidden="true"></i><span><strong>Ruled NO.</strong> From the 4 Dec devnet spike: the proposal claimed YES against a print of $64.38, the disputer was paid 100 mUSDC (own bond back plus the proposer's forfeited 50), and the NO winner claimed 20.17329 mUSDC. Market 5D2H…zj5e on devnet.</span></p>
+        </article>
+        <article class="drow">
+          <div class="drow-top"><span class="drow-no">Devnet proof run · Fast path · 4 Dec</span><span class="stamp stamp-settled"><i class="fa-solid fa-stamp" aria-hidden="true"></i> Settled</span></div>
+          <h3>SOL above $64.27?</h3>
+          <p class="verdict-line"><i class="fa-solid fa-gavel" aria-hidden="true"></i><span><strong>Ruled YES.</strong> From the 4 Dec devnet spike: the proposal matched the print of $64.30, nobody disputed, the proposer's 50 mUSDC bond was returned, and the YES winner claimed 19.022603 mUSDC. Market 6ont…PqqW on devnet.</span></p>
+        </article>
       </div>
     </div>
   </section>
@@ -229,5 +230,6 @@
   </div>
 </footer>
 <script src="assets/app.js"></script>
+<script src="assets/live.js"></script>
 </body>
 </html>
