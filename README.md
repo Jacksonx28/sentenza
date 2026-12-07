@@ -64,14 +64,48 @@ A result is only a claim until the window closes.
   `7PJYLBMER1Fgt2fLbuBgMA8dGpUL21EdzWpn59jk3xK9`
 - Escrow (bond holder): `8JGZB2iizmGGvhfLbMBZNqq8a93NQV97U29zUcwJ74Vv`
 
+Those are the wallets behind the local proof runs (the spike and
+SZ-2001 to SZ-2005). The live deployment runs on a second funded
+wallet set, created with `app/setup-wallets.cjs`: resolver
+`DN7tCDa7Nb56ALykYF9DvoA22ub2nMd1WrNjdpGsK4py`, escrow
+`6eghLYCk8quWDFLymBTRMjT4RxSZiC7fq6orRE91BuHX`. `GET /api/status` on
+the live site reports the live set and its balances.
+
 ### Real markets created by Sentenza
 
 | Case | Market | What happened |
 |---|---|---|
 | SZ-2001, app proof run, 7 Dec | [DLfH8nVUMamVtwQQGJ3srMijfeJi27Aa9pjmrUyELys2](https://explorer.solana.com/address/DLfH8nVUMamVtwQQGJ3srMijfeJi27Aa9pjmrUyELys2?cluster=devnet) | Wrong proposal bonded, disputed and overruled; disputer paid 100 mUSDC; winner claimed 20.173291 mUSDC |
 | SZ-2002, demo run, 7 Dec | [8ur5mPLQSQxVwSNzUqiWWWdmGebozyAaGXWxXj14hkou](https://explorer.solana.com/address/8ur5mPLQSQxVwSNzUqiWWWdmGebozyAaGXWxXj14hkou?cluster=devnet) | Wrong NO proposal against a $62.70 print on a $62.61 strike; disputed, ruled YES; disputer paid 100 mUSDC; winner claimed 19.022605 mUSDC |
+| SZ-2003, batch run, 7 Dec | [2LrAGjwgipdaJHzwmzpqUpTpyg6eS6dBLek9BqZ1HFZX](https://explorer.solana.com/address/2LrAGjwgipdaJHzwmzpqUpTpyg6eS6dBLek9BqZ1HFZX?cluster=devnet) | Wrong YES proposal against a $60.24 print on a $60.39 strike; disputed, ruled NO; disputer paid 100 mUSDC; winner claimed 20.173224 mUSDC |
+| SZ-2004, batch run, 7 Dec | [DbJiDzXPy3ybcQ1wvF6LywdRcdhLqfJi6CJe5qUTZSJg](https://explorer.solana.com/address/DbJiDzXPy3ybcQ1wvF6LywdRcdhLqfJi6CJe5qUTZSJg?cluster=devnet) | Wrong YES proposal against a $59.89 print on a $60.27 strike; disputed, ruled NO; disputer paid 100 mUSDC; winner claimed 20.172587 mUSDC |
+| SZ-2005, batch run, fast path, 7 Dec | [EdxJiuTHXCDY3YEREKvk7WHS2RmZPosWA4hAF4Q9476M](https://explorer.solana.com/address/EdxJiuTHXCDY3YEREKvk7WHS2RmZPosWA4hAF4Q9476M?cluster=devnet) | Correct NO proposal on a $59.88 strike against a $59.74 print; undisputed; bond returned in full; winner claimed 20.173224 mUSDC |
+| SZ-2006, first public case, 7 Dec | [4BgzeTbryXtiEdwxzrEjkbYdp8yoLnue9RzuDu7qFEjS](https://explorer.solana.com/address/4BgzeTbryXtiEdwxzrEjkbYdp8yoLnue9RzuDu7qFEjS?cluster=devnet) | First case run end to end through the public live site; wrong YES proposal against a $59.59 print on a $59.62 strike; disputed, ruled NO; disputer paid 100 mUSDC; winner claimed 20.182452 mUSDC |
 | Spike case 1, disputed path, 4 Dec | [5D2HrMQLRGTgamMs51yHS8sK4frPPwJwdmNTVjRczj5e](https://explorer.solana.com/address/5D2HrMQLRGTgamMs51yHS8sK4frPPwJwdmNTVjRczj5e?cluster=devnet) | Wrong proposal overruled; disputer paid 100 mUSDC; winner claimed 20.17329 mUSDC |
 | Spike case 2, fast path, 4 Dec | [6ontpYUihPo2YQaHSbvYvAcApjfM5jaCYxEvpFVPPqqW](https://explorer.solana.com/address/6ontpYUihPo2YQaHSbvYvAcApjfM5jaCYxEvpFVPPqqW?cluster=devnet) | Correct proposal undisputed; bond returned; winner claimed 19.022603 mUSDC |
+
+## Live deployment
+
+The public site at https://sentenza-gray.vercel.app is live, not a
+recording. The resolver service runs as Vercel serverless functions
+in this repo's `api/` folder, on the same domain as the static site,
+so the pages find the service at their own origin and the banner
+flips to Live case. Case state is one JSON value in Upstash Redis.
+The seven service wallet keys are held as server-side environment
+variables in the Vercel project (funded devnet demo wallets, created
+and funded with `app/setup-wallets.cjs`); they are never in the repo
+and never served to the browser.
+
+Any visitor can open a market from the Create page (duration
+presets) and drive create, trade, propose, dispute, rule, resolve
+and claim from the market console. The service signs every step with
+its demo wallets, so no wallet connection is needed. Function steps
+are capped at 60 seconds by `vercel.json`; if a step ever times out
+client-side while its transaction lands, the onchain checks (already
+proposed, already resolved, claimable first) still guard the money,
+and the case page re-reads the record. If the functions are ever
+unreachable, the site falls back to the last recorded case and
+labels it as recorded.
 
 ## Run the resolver service
 
@@ -118,9 +152,11 @@ node server.cjs &        # in one terminal
 node proof-run.cjs       # in another
 ```
 
-When the service is not running, the site falls back to the last
-recorded case (`app/site/data/latest-case.json`) and labels it as
-recorded, which is what the public live site shows.
+When the service is not running locally, the site falls back to the
+last recorded case (`app/site/data/latest-case.json`) and labels it
+as recorded. The public site no longer depends on that fallback: it
+runs the service itself (see Live deployment above), and the
+fallback only appears there if the functions are unreachable.
 
 ## Proof record
 
@@ -132,9 +168,21 @@ recorded, which is what the public live site shows.
   pages. Escrow trail 1,000, 1,050, 1,100, back to exactly 1,000
   mUSDC. Full step table with every signature in `app/BUILD_NOTES.md`;
   the exported case record is `app/site/data/latest-case.json`.
+- **Batch runs, cases SZ-2003 to SZ-2005, 7 Dec 2026.** Two more
+  disputed and overruled cases and one undisputed fast path through
+  the same API. Escrow at exactly 1,000 mUSDC before and after each
+  case; all five cases are on the public docket.
+- **First public case, SZ-2006, 7 Dec 2026.** The full loop run end
+  to end through the public live site (the Vercel functions), not
+  the local service: wrong YES proposal on a $59.62 strike against a
+  $59.59 print, disputed, ruled NO, disputer paid 100 mUSDC, winner
+  claimed 20.182452 mUSDC, escrow 1,000 mUSDC before and after. The
+  docket now holds six settled cases, SZ-2001 to SZ-2006.
 
-All proof runs are the team's own devnet runs. No external users have
-traded a Sentenza market yet, and nothing here claims otherwise.
+All proof runs are the team's own devnet runs. The public site has
+been open to visitors only since the night of 7 Dec 2026, and no
+external user has traded a Sentenza market yet; nothing here claims
+otherwise.
 
 ## Honest scope and limits
 
@@ -149,10 +197,13 @@ traded a Sentenza market yet, and nothing here claims otherwise.
 - Price reads currently come from a tagged public fallback because
   Pyth Hermes requires an API key; a key drops in via `PYTH_API_KEY`
   with no code change.
-- The demo traders, proposer and disputer are service-held devnet
-  wallets. Visitor burner wallets are not in this build.
-- The service holds the resolver key on the machine it runs on.
-  Devnet only; keys are never printed or committed.
+- The traders, proposer and disputer on the public console are
+  service-held devnet demo wallets, and the service signs every
+  visitor-driven step with them. Visitor-held wallets, burner or
+  connected, are not in this build.
+- In the live deployment the service keys are server-side Vercel
+  environment variables; in the local run they are files in a local
+  folder. Devnet only; keys are never printed or committed.
 
 ## Links
 
