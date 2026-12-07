@@ -1,0 +1,755 @@
+// Sentenza live wiring. The design pages were static; this script connects
+// them to the resolver service. If the service answers, the pages show the
+// LIVE case and the action buttons drive the case through its steps. If it
+// does not, the pages fall back to data/latest-case.json (the most recent
+// completed case, exported by the proof run) and say so in the banner.
+(function () {
+  "use strict";
+  var API_BASES = ["", "http://localhost:8787", "http://127.0.0.1:8787"];
+  var S = { mode: "none", base: null, cases: [], status: null, recorded: null, current: null };
+  var countdownTimer = null;
+
+  function $(sel, el) { return (el || document).querySelector(sel); }
+  function $$(sel, el) { return Array.prototype.slice.call((el || document).querySelectorAll(sel)); }
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (ch) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[ch]; }); }
+  function txUrl(sig) { return "https://explorer.solana.com/tx/" + sig + "?cluster=devnet"; }
+  function addrUrl(a) { return "https://explorer.solana.com/address/" + a + "?cluster=devnet"; }
+  function short(a) { return a ? a.slice(0, 4) + "…" + a.slice(-4) : ""; }
+  function sigLink(sig) { return sig ? '<a class="sig" href="' + txUrl(sig) + '" target="_blank" rel="noopener">' + short(sig) + ' <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i></a>' : ""; }
+  function fmtM(x) { return Number(x).toLocaleString("en-US", { maximumFractionDigits: 6 }); }
+  function fmtP(x) { return "$" + Number(x).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+  var MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  function fmtT(d) {
+    var dt = (typeof d === "number") ? new Date(d * 1000) : new Date(d);
+    function p(n) { return String(n).padStart(2, "0"); }
+    return dt.getUTCDate() + " " + MONTHS[dt.getUTCMonth()] + ", " + p(dt.getUTCHours()) + ":" + p(dt.getUTCMinutes()) + " UTC";
+  }
+  function sourceLabel(src) {
+    if (src === "pyth-hermes") return "Pyth Hermes";
+    if (src === "kraken-fallback") return "Kraken public ticker (fallback while Pyth Hermes needs an API key)";
+    if (src === "coingecko-fallback") return "CoinGecko (fallback while Pyth Hermes needs an API key)";
+    return src || "price feed";
+  }
+  function fetchT(url, opts, ms) {
+    var ctl = new AbortController();
+    var t = setTimeout(function () { ctl.abort(); }, ms || 4000);
+    return fetch(url, Object.assign({}, opts || {}, { signal: ctl.signal })).finally(function () { clearTimeout(t); });
+  }
+
+  // ---------- discovery ----------
+  function discover() {
+    var chain = Promise.resolve(false);
+    API_BASES.forEach(function (base) {
+      chain = chain.then(function (found) {
+        if (found) return true;
+        return fetchT(base + "/api/status", {}, 2500).then(function (r) {
+          if (!r.ok) return false;
+          return r.json().then(function (st) {
+            S.mode = "live"; S.base = base; S.status = st;
+            return fetchT(base + "/api/cases", {}, 8000).then(function (r2) { return r2.json(); }).then(function (cases) {
+              S.cases = cases || [];
+              return true;
+            });
+          });
+        }).catch(function () { return false; });
+      });
+    });
+    return chain.then(function (found) {
+      if (found) return true;
+      return fetchT("data/latest-case.json", {}, 4000).then(function (r) {
+        if (!r.ok) return false;
+        return r.json().then(function (j) {
+          S.recorded = j;
+          S.cases = j.case ? [j.case] : [];
+          S.mode = "recorded";
+          return true;
+        });
+      }).catch(function () { return false; });
+    });
+  }
+
+  function pickCase() {
+    if (!S.cases.length) return null;
+    var want = new URLSearchParams(location.search).get("case");
+    var byId = want && S.cases.find(function (x) { return x.id === want; });
+    if (byId) return byId;
+    var settled = S.cases.filter(function (x) { return x.status === "settled"; });
+    if (/case\.html/.test(location.pathname) && settled.length) return settled[settled.length - 1];
+    return S.cases[S.cases.length - 1];
+  }
+
+  function banner() {
+    if ($(".live-banner")) return;
+    var div = document.createElement("div");
+    if (S.mode === "live") {
+      div.className = "live-banner live-on";
+      div.innerHTML = '<div class="wrap"><i class="fa-solid fa-tower-broadcast" aria-hidden="true"></i><span><strong>Live case</strong> from the Sentenza resolver service · Solana devnet · every signature opens on the explorer.</span></div>';
+    } else if (S.mode === "recorded") {
+      div.className = "live-banner live-rec";
+      div.innerHTML = '<div class="wrap"><i class="fa-solid fa-box-archive" aria-hidden="true"></i><span><strong>Last recorded case.</strong> The resolver service is not reachable from this page right now, so this is the most recent completed case on file' + (S.recorded && S.recorded.exportedAt ? ", exported " + fmtT(S.recorded.exportedAt) : "") + ".</span></div>";
+    } else {
+      return;
+    }
+    var main = $("main");
+    if (main) main.parentNode.insertBefore(div, main);
+  }
+
+  // ---------- shared case rendering ----------
+  var STAMP = {
+    trading: ["stamp-trading", "fa-chart-line", "Trading"],
+    "awaiting-proposal": ["stamp-window", "fa-clock", "Awaiting proposal"],
+    proposed: ["stamp-window", "fa-clock", "In window"],
+    disputed: ["stamp-disputed", "fa-gavel", "Disputed"],
+    ruled: ["stamp-disputed", "fa-gavel", "Ruled"],
+    resolved: ["stamp-settled", "fa-stamp", "Resolved"],
+    settled: ["stamp-settled", "fa-stamp", "Settled"]
+  };
+  function stampHTML(cs, extra) {
+    var st = STAMP[cs.status] || STAMP.trading;
+    var label = st[2];
+    if (cs.status === "settled" && cs.steps.resolve) label = "Ruled " + cs.steps.resolve.outcome.toUpperCase() + " · Settled";
+    return '<span class="stamp ' + st[0] + '"' + (extra || "") + '><i class="fa-solid ' + st[1] + '" aria-hidden="true"></i> ' + label + "</span>";
+  }
+
+  function stagesHTML(cs) {
+    var s = cs.steps, nowS = Math.floor(Date.now() / 1000);
+    var disputedOrRuled = Boolean(s.dispute || s.ruling || s.resolve);
+    var stages = [
+      { label: "Created", time: fmtT(cs.createdAt), done: true },
+      { label: "Trading ended", time: fmtT(cs.endTs), done: nowS >= cs.endTs || Boolean(s.expiryPrice) },
+      { label: "Proposed", time: s.proposal ? fmtT(s.proposal.at) : "Waiting", done: Boolean(s.proposal) },
+      s.dispute
+        ? { label: "Disputed", time: fmtT(s.dispute.at), done: true }
+        : { label: disputedOrRuled ? "No dispute filed" : "Dispute window", time: disputedOrRuled ? "Closed" : "Waiting", done: disputedOrRuled },
+      { label: "Ruled", time: s.ruling ? fmtT(s.ruling.at) : "Waiting", done: Boolean(s.ruling) },
+      { label: "Settlement", time: s.settlement ? fmtT(s.settlement.at) : "Waiting", done: Boolean(s.settlement) }
+    ];
+    var currentSet = false;
+    return stages.map(function (st) {
+      var cls = "done";
+      if (!st.done) { cls = currentSet ? "waiting" : "current"; currentSet = true; }
+      return '<div class="stage ' + cls + '"><span class="st-dot"></span><span class="st-label">' + st.label + '</span><span class="st-time">' + st.time + "</span></div>";
+    }).join("");
+  }
+
+  function scaleHTML(cs, print, printLabel) {
+    var strike = cs.strike;
+    var lo = Math.min(strike, print) * 0.97, hi = Math.max(strike, print) * 1.03;
+    if (hi - lo < 1) { lo = strike * 0.97; hi = strike * 1.03; }
+    function pct(v) { return Math.max(2, Math.min(98, (v - lo) / (hi - lo) * 100)); }
+    var verdict = print > strike ? "YES" : "NO";
+    return {
+      html:
+        '<div class="scale-strike" style="left:' + pct(strike).toFixed(1) + '%"><span>Strike ' + fmtP(strike) + "</span></div>" +
+        '<div class="scale-print" style="left:' + pct(print).toFixed(1) + '%"><span class="val"><small>' + esc(printLabel) + "</small>" + fmtP(print) + '</span><span class="dot"></span></div>' +
+        '<div class="scale-track"></div>' +
+        '<span class="scale-min">' + fmtP(lo) + '</span><span class="scale-max">' + fmtP(hi) + "</span>",
+      verdict: verdict,
+      diff: Math.abs(print - strike),
+      above: print > strike
+    };
+  }
+
+  function recordHTML(cs) {
+    var s = cs.steps, items = [];
+    items.push({ t: cs.createdAt, h: "Market created", p: "Opened through Sentenza with the Sentenza resolver as resolution authority, verified onchain. Seeded with " + fmtM(s.create.seed || 100) + " mUSDC. Create tx " + sigLink(s.create.sig) });
+    (s.trades || []).forEach(function (tr) {
+      items.push({ t: tr.at, h: "Demo trade: " + tr.side.toUpperCase(), p: "A demo trader bought " + fmtM(tr.tokens) + " " + tr.side.toUpperCase() + " tokens for " + fmtM(tr.amountIn) + " mUSDC (fee " + fmtM(tr.fee) + "). Tx " + sigLink(tr.sig) });
+    });
+    if (s.expiryPrice) {
+      items.push({ t: s.expiryPrice.at, h: "Trading ended", p: sourceLabel(s.expiryPrice.source) + " printed SOL/USD at " + fmtP(s.expiryPrice.price) + " at expiry, " + (s.expiryPrice.price > cs.strike ? "above" : "below") + " the " + fmtP(cs.strike) + " strike. The feed settles " + s.expiryPrice.correctOutcome.toUpperCase() + "." });
+    }
+    if (s.proposal) {
+      items.push({ t: s.proposal.at, h: "Outcome proposed: " + s.proposal.outcome.toUpperCase(), p: "Wallet " + short(s.proposal.by) + " proposed " + s.proposal.outcome.toUpperCase() + " and posted a " + fmtM(s.proposal.bond) + " mUSDC bond into escrow. " + (s.proposal.agreesWithFeed ? "The feed check agrees with this proposal." : "The feed check flagged the contradiction on arrival, in public.") + " Bond tx " + sigLink(s.proposal.sig) });
+    }
+    if (s.dispute) {
+      items.push({ t: s.dispute.at, h: "Disputed", p: "Wallet " + short(s.dispute.by) + " matched the bond with " + fmtM(s.dispute.bond) + " mUSDC. Both bonds are locked in escrow and resolution is blocked until the ruling. Bond tx " + sigLink(s.dispute.sig) });
+    }
+    if (s.ruling) {
+      items.push({ t: s.ruling.at, h: "Ruled " + s.ruling.outcome.toUpperCase(), p: "The named admin (the Sentenza resolver) ruled " + s.ruling.outcome.toUpperCase() + ". " + (s.ruling.proposalUpheld ? "The proposal stands." : "The proposal is overruled.") });
+    }
+    if (s.resolve) {
+      items.push({ t: s.resolve.at, h: "Settled", p: "The market resolved to " + s.resolve.outcome.toUpperCase() + ". " + (s.settlement ? esc(s.settlement.detail) : "") + " Resolution tx " + sigLink(s.resolve.sig) + (s.settlement ? " · Bond payout " + sigLink(s.settlement.sig) : "") });
+    }
+    if (s.claims) {
+      var w = s.claims.winner, l = s.claims.loser;
+      items.push({ t: w.at, h: "Claims", p: "The winner claimed " + fmtM(w.paid) + " mUSDC" + (w.sig ? " (tx " + sigLink(w.sig) + ")" : "") + ". The losing side was checked first: claimable 0, paid " + fmtM(l.paid) + ", and no claim transaction was sent for it." });
+    }
+    if (!s.settlement) {
+      items.push({ t: null, h: cs.status === "trading" ? "Trading open" : "Settlement", p: cs.status === "trading" ? "Trading is open until " + fmtT(cs.endTs) + ". Then a bonded proposal opens the dispute window." : "Once the ruling lands, the resolver settles the market to the ruled outcome, the losing bond is paid out, and winners can claim.", pending: true });
+    }
+    return items.map(function (it) {
+      return '<li class="rec' + (it.pending ? " pending" : "") + '"><span class="rec-time"><span class="rec-dot" aria-hidden="true"></span>' + (it.t ? fmtT(it.t) : "Next") + "</span><div><h3>" + it.h + "</h3><p>" + it.p + "</p></div></li>";
+    }).join("");
+  }
+
+  // ---------- market.html (the case console) ----------
+  function setCountdown(targetSecs, label) {
+    var el = $("[data-window] .cd-time");
+    var box = $("[data-window]");
+    if (!el || !box) return;
+    var lbl = $("[data-window] .cd-label");
+    if (lbl) lbl.innerHTML = '<i class="fa-solid fa-clock" aria-hidden="true"></i> ' + label;
+    if (countdownTimer) clearInterval(countdownTimer);
+    var fill = box.querySelector(".winbar-fill");
+    function tick() {
+      var left = Math.max(0, targetSecs - Math.floor(Date.now() / 1000));
+      var h = Math.floor(left / 3600), m = Math.floor(left % 3600 / 60), sec = left % 60;
+      el.textContent = (h > 0 ? h + "h " : "") + String(m).padStart(2, "0") + "m " + String(sec).padStart(2, "0") + "s";
+      if (fill) {
+        var total = parseInt(box.dataset.windowTotal, 10) * 60 || left;
+        fill.style.width = Math.min(100, Math.max(0, (1 - left / total) * 100)).toFixed(1) + "%";
+      }
+      if (left <= 0) clearInterval(countdownTimer);
+    }
+    tick();
+    countdownTimer = setInterval(tick, 1000);
+  }
+
+  function actionButton(id, label, icon, primary) {
+    return '<button class="btn ' + (primary ? "btn-primary" : "btn-ghost") + ' btn-block" type="button" data-action="' + id + '"><i class="fa-solid ' + icon + '" aria-hidden="true"></i> ' + label + "</button>";
+  }
+
+  function renderActions(cs) {
+    var box = $("#case-actions");
+    var status = $("#action-status");
+    if (!box) return;
+    if (S.mode !== "live") {
+      box.innerHTML = '<p class="small muted">Recorded case. The action buttons wake up when this page is served by the resolver service.</p>';
+      return;
+    }
+    var s = cs.steps, html = "";
+    if (cs.status === "trading" && s.trades.length < 2) html += actionButton("trade", "Place both demo trades (10 mUSDC a side)", "fa-arrow-right-arrow-left", true);
+    if (s.proposal && !s.dispute && !s.ruling) html += actionButton("dispute", "Dispute this proposal (match the " + fmtM(cs.bond) + " mUSDC bond)", "fa-gavel", true);
+    if (s.proposal && !s.ruling) {
+      html += actionButton("rule-yes", "Rule YES (named admin)", "fa-scale-balanced", false);
+      html += actionButton("rule-no", "Rule NO (named admin)", "fa-scale-balanced", false);
+    }
+    if (s.ruling && !s.resolve) html += actionButton("resolve", "Resolve market and settle bonds", "fa-stamp", true);
+    if (s.resolve && !s.claims) html += actionButton("claim", "Claim winnings", "fa-coins", true);
+    if (s.claims) html += '<p class="small muted">This case is settled. The full record is on the <a href="case.html?case=' + cs.id + '">case page</a>.</p>';
+    if (!html) html = '<p class="small muted">No action is open at this stage. The next step unlocks as the case moves.</p>';
+    box.innerHTML = html;
+    $$("button[data-action]", box).forEach(function (btn) {
+      btn.addEventListener("click", function () { runAction(cs, btn.dataset.action, box, status); });
+    });
+  }
+
+  function runAction(cs, action, box, status) {
+    var map = {
+      trade: ["trade", null], dispute: ["dispute", null],
+      "rule-yes": ["rule", { outcome: "yes" }], "rule-no": ["rule", { outcome: "no" }],
+      resolve: ["resolve", null], claim: ["claim", null]
+    };
+    var m = map[action];
+    if (!m) return;
+    $$("button", box).forEach(function (b) { b.disabled = true; });
+    if (status) { status.className = "action-status"; status.textContent = "Sending… the chain confirms by polling, this can take a few seconds."; }
+    fetchT(S.base + "/api/cases/" + cs.id + "/" + m[0], {
+      method: "POST", headers: { "content-type": "application/json" },
+      body: m[1] ? JSON.stringify(m[1]) : undefined
+    }, 300000).then(function (r) {
+      return r.json().then(function (j) {
+        if (!r.ok) throw new Error(j.error || ("HTTP " + r.status));
+        return j;
+      });
+    }).then(function (updated) {
+      var i = S.cases.findIndex(function (x) { return x.id === updated.id; });
+      if (i >= 0) S.cases[i] = updated;
+      S.current = updated;
+      renderMarket(updated);
+      if (status) status.textContent = "Done. The record below is current.";
+    }).catch(function (e) {
+      if (status) { status.className = "action-status err"; status.textContent = "Step failed: " + e.message; }
+      $$("button", box).forEach(function (b) { b.disabled = false; });
+    });
+  }
+
+  function renderMarket(cs) {
+    var s = cs.steps;
+    document.title = "Case " + cs.id + ": SOL above " + fmtP(cs.strike) + " · Sentenza";
+    var h1 = $(".page-head h1");
+    if (h1) h1.textContent = cs.question;
+    var headStamp = $(".page-head .stamp");
+    if (headStamp) headStamp.outerHTML = stampHTML(cs, ' style="margin-top:.5rem"');
+    var crumb = $(".page-head .mono");
+    if (crumb) crumb.innerHTML = '<a href="markets.html">The docket</a> · Case file ' + cs.id;
+    var meta = $(".page-head .file-meta");
+    if (meta) meta.innerHTML = "Price market · Strike " + fmtP(cs.strike) + " · Feed: SOL/USD · Market " +
+      '<a class="sig" href="' + addrUrl(cs.market) + '" target="_blank" rel="noopener">' + short(cs.market) + "</a>" +
+      " · Created through Sentenza, resolver authority held by Sentenza" + (cs.authorityIsResolver ? " (verified onchain)" : "");
+
+    var stages = $(".stages");
+    if (stages) stages.innerHTML = stagesHTML(cs);
+
+    // Feed section
+    var feedSec = $$(".file-sec")[1];
+    var print = s.expiryPrice ? s.expiryPrice.price : (S.status && S.status.price ? S.status.price.price : cs.priceAtCreate.price);
+    var printLabel = s.expiryPrice ? "Print at expiry" : "Latest print";
+    var sc = scaleHTML(cs, print, printLabel);
+    var scaleEl = $(".scale", feedSec);
+    if (scaleEl) { scaleEl.innerHTML = sc.html; scaleEl.setAttribute("aria-label", "Strike " + fmtP(cs.strike) + ". Print " + fmtP(print) + ". The feed settles " + sc.verdict + "."); }
+    var verdictEl = $(".scale-verdict", feedSec);
+    if (verdictEl) {
+      verdictEl.innerHTML = s.expiryPrice
+        ? "The print sits <strong>" + fmtP(sc.diff) + " " + (sc.above ? "above" : "below") + " the strike</strong>, so the feed settles " + sc.verdict + "." + (s.proposal ? " The proposal on record says " + s.proposal.outcome.toUpperCase() + "." : "")
+        : "Trading is open until " + fmtT(cs.endTs) + ". The print at expiry decides the feed verdict; the latest print sits <strong>" + fmtP(sc.diff) + " " + (sc.above ? "above" : "below") + " the strike</strong>.";
+    }
+    var flag = $(".flag-note", feedSec);
+    if (flag) {
+      if (s.proposal && !s.proposal.agreesWithFeed) {
+        flag.style.display = "";
+        flag.innerHTML = '<i class="fa-solid fa-flag" aria-hidden="true"></i><span><strong>Feed check: proposal contradicted.</strong> The feed printed ' + fmtP(s.expiryPrice.price) + " at expiry (" + esc(sourceLabel(s.expiryPrice.source)) + "), which settles " + s.expiryPrice.correctOutcome.toUpperCase() + ". The proposal says " + s.proposal.outcome.toUpperCase() + ". The flag is public from the minute the proposal lands, and it is part of the evidence the ruling reads.</span>";
+      } else if (s.proposal) {
+        flag.style.display = "";
+        flag.innerHTML = '<i class="fa-solid fa-circle-check" aria-hidden="true"></i><span><strong>Feed check: proposal agrees.</strong> The feed printed ' + fmtP(s.expiryPrice.price) + " at expiry, settling " + s.expiryPrice.correctOutcome.toUpperCase() + ", and the proposal says the same.</span>";
+      } else {
+        flag.style.display = "";
+        flag.innerHTML = '<i class="fa-solid fa-circle-info" aria-hidden="true"></i><span><strong>No proposal yet.</strong> The first proposal is checked against the expiry print the moment it lands, and any contradiction is flagged here in public.</span>';
+      }
+    }
+
+    // Trading record
+    var yes = (s.trades || []).find(function (t) { return t.side === "yes"; });
+    var no = (s.trades || []).find(function (t) { return t.side === "no"; });
+    var totalTokens = (yes ? yes.tokens : 0) + (no ? no.tokens : 0);
+    var yesShare = totalTokens > 0 ? Math.round(yes.tokens / totalTokens * 100) : 50;
+    var pbLabels = $(".pbar-labels");
+    if (pbLabels && totalTokens > 0) pbLabels.innerHTML = "<span>YES " + fmtM(yes.tokens) + " tokens</span><span class=\"pl-no\">NO " + fmtM(no.tokens) + " tokens</span>";
+    var pbYes = $(".pb-yes"), pbNo = $(".pb-no");
+    if (pbYes && totalTokens > 0) { pbYes.style.width = yesShare + "%"; pbNo.style.width = (100 - yesShare) + "%"; }
+    var pbNote = $(".pbar-note");
+    if (pbNote) pbNote.textContent = "Outcome token supply after the demo trades. Each winning token pays out 1 mUSDC at settlement.";
+    var tradeSec = $$(".file-sec")[2];
+    var dl = $("dl", tradeSec);
+    if (dl) {
+      dl.innerHTML =
+        '<div class="kv"><dt>Total volume</dt><dd>' + fmtM((s.trades || []).reduce(function (a, t) { return a + t.amountIn; }, 0)) + " mUSDC</dd></div>" +
+        '<div class="kv"><dt>Trades</dt><dd>' + (s.trades || []).length + " (demo traders, one a side)</dd></div>" +
+        '<div class="kv"><dt>YES supply</dt><dd>' + (yes ? fmtM(yes.tokens) : "0") + " tokens</dd></div>" +
+        '<div class="kv"><dt>NO supply</dt><dd>' + (no ? fmtM(no.tokens) : "0") + " tokens</dd></div>" +
+        '<div class="kv"><dt>Trading ends</dt><dd>' + fmtT(cs.endTs) + "</dd></div>" +
+        '<div class="kv"><dt>Market address</dt><dd class="mono"><a class="sig" href="' + addrUrl(cs.market) + '" target="_blank" rel="noopener">' + short(cs.market) + "</a></dd></div>";
+    }
+
+    var rec = $(".record");
+    if (rec) rec.innerHTML = recordHTML(cs);
+
+    // Resolution
+    var panel = $('.detail-side .file[aria-label="Resolution"]') || $(".detail-side .file");
+    if (panel) {
+      var pStamp = $(".stamp", panel);
+      if (pStamp) pStamp.outerHTML = stampHTML(cs);
+      var gateQ = $(".gate-q", panel);
+      if (gateQ) {
+        gateQ.textContent =
+          !s.proposal ? "No outcome has been proposed yet. The first bonded proposal opens the dispute window." :
+          s.ruling ? "The ruling is in: " + s.ruling.outcome.toUpperCase() + ". " + (s.resolve ? "The market has settled to it." : "Resolution is the next step.") :
+          "One decision is open on this case: does the " + s.proposal.outcome.toUpperCase() + " proposal stand?";
+      }
+      var pdl = $("dl", panel);
+      if (pdl) {
+        pdl.innerHTML =
+          '<div class="kv"><dt>Proposed outcome</dt><dd>' + (s.proposal ? s.proposal.outcome.toUpperCase() : "None yet") + "</dd></div>" +
+          '<div class="kv"><dt>Ruling state</dt><dd>' + (s.ruling ? "Ruled " + s.ruling.outcome.toUpperCase() + ", named admin" : "Pending") + "</dd></div>" +
+          '<div class="kv"><dt>Claim state</dt><dd>' + (s.claims ? '<i class="fa-solid fa-lock-open" aria-hidden="true"></i> Settled, winner paid ' + fmtM(s.claims.winner.paid) + " mUSDC" : '<i class="fa-solid fa-lock" aria-hidden="true"></i> Locked until settlement') + "</dd></div>";
+      }
+      var checks = $(".checks", panel);
+      if (checks) {
+        var items = [];
+        if (s.expiryPrice) items.push(['<i class="fa-solid fa-circle-check tick" aria-hidden="true"></i>', "Print recorded at expiry: <strong>" + fmtP(s.expiryPrice.price) + "</strong> (" + esc(sourceLabel(s.expiryPrice.source)) + ")"]);
+        else items.push(['<i class="fa-regular fa-clock wait" aria-hidden="true"></i>', "Print at expiry: <strong>waiting for " + fmtT(cs.endTs) + "</strong>"]);
+        if (s.proposal && s.expiryPrice) {
+          items.push(s.proposal.agreesWithFeed
+            ? ['<i class="fa-solid fa-circle-check tick" aria-hidden="true"></i>', "Proposal agrees with the print: <strong>both settle " + s.expiryPrice.correctOutcome.toUpperCase() + "</strong>"]
+            : ['<i class="fa-solid fa-circle-xmark cross" aria-hidden="true"></i>', "Proposal contradicts the print: the print settles <strong>" + s.expiryPrice.correctOutcome.toUpperCase() + "</strong>, the proposal says <strong>" + s.proposal.outcome.toUpperCase() + "</strong>"]);
+        }
+        if (s.dispute) items.push(['<i class="fa-solid fa-circle-check tick" aria-hidden="true"></i>', "Bonds matched and locked in escrow: <strong>" + fmtM(cs.bond * 2) + " mUSDC</strong>"]);
+        else if (s.proposal) items.push(['<i class="fa-solid fa-circle-check tick" aria-hidden="true"></i>', "Proposer bond locked in escrow: <strong>" + fmtM(cs.bond) + " mUSDC</strong>"]);
+        if (s.proposal && !s.ruling) items.push(['<i class="fa-regular fa-clock wait" aria-hidden="true"></i>', "Dispute window: <strong>closes " + fmtT(s.proposal.windowClosesAt) + "</strong>"]);
+        if (s.ruling) items.push(['<i class="fa-solid fa-circle-check tick" aria-hidden="true"></i>', "Ruling published: <strong>" + s.ruling.outcome.toUpperCase() + "</strong>"]);
+        if (s.settlement) items.push(['<i class="fa-solid fa-circle-check tick" aria-hidden="true"></i>', "Bonds settled: <strong>" + fmtM(s.settlement.amount) + " mUSDC paid out of escrow</strong>"]);
+        checks.innerHTML = items.map(function (it) { return "<li>" + it[0] + "<span>" + it[1] + "</span></li>"; }).join("");
+      }
+      var held = s.proposal ? (s.dispute ? cs.bond * 2 : cs.bond) - (s.settlement ? s.settlement.amount : 0) : 0;
+      var bd = $(".breakdown", panel);
+      if (bd) {
+        var a = s.proposal && !s.settlement ? 50 : (s.dispute && !s.settlement ? 50 : 0);
+        bd.innerHTML =
+          '<div class="bd-head"><span>Held in escrow for this case</span><strong>' + fmtM(Math.max(held, 0)) + " mUSDC</strong></div>" +
+          '<div class="bd-bar" role="img" aria-label="Escrow breakdown for this case"><div class="bd-seg seg-a" style="width:' + (s.proposal && !s.settlement ? 50 : 0) + '%"></div><div class="bd-seg seg-b" style="width:' + (s.dispute && !s.settlement ? 50 : 0) + '%"></div></div>' +
+          '<div class="bd-labels"><span><span class="bd-dot dot-a"></span>Proposer bond · ' + fmtM(cs.bond) + '</span><span><span class="bd-dot dot-b"></span>Dispute bond · ' + (s.dispute ? fmtM(cs.bond) : "0") + "</span></div>";
+      }
+      var winBox = $("[data-window]", panel);
+      if (winBox) {
+        var labels = $$(".winbar-labels span", winBox);
+        if (cs.status === "trading") {
+          winBox.dataset.windowTotal = Math.max(1, Math.round(cs.durationSecs / 60));
+          if (labels[0]) labels[0].textContent = "Opened " + fmtT(cs.createdAt);
+          if (labels[1]) labels[1].textContent = "Trading ends " + fmtT(cs.endTs);
+          setCountdown(cs.endTs, "Trading ends in");
+        } else if (s.proposal && !s.ruling) {
+          winBox.dataset.windowTotal = Math.round(cs.windowSecs / 60);
+          if (labels[0]) labels[0].textContent = "Opened " + fmtT(s.proposal.at);
+          if (labels[1]) labels[1].textContent = "Closes " + fmtT(s.proposal.windowClosesAt);
+          setCountdown(Math.floor(new Date(s.proposal.windowClosesAt).getTime() / 1000), "Window closes in");
+        } else {
+          if (labels[0]) labels[0].textContent = s.proposal ? "Opened " + fmtT(s.proposal.at) : "";
+          if (labels[1]) labels[1].textContent = "Window closed";
+          setCountdown(0, "Window closed");
+        }
+      }
+    }
+    renderActions(cs);
+    wireProposeForm(cs);
+  }
+
+  function wireProposeForm(cs) {
+    var btn = $("#propose-btn");
+    if (!btn) return;
+    var sel = $("#outcome"), bondInput = $("#bond");
+    if (bondInput) { bondInput.value = cs.bond; bondInput.readOnly = true; }
+    var canPropose = S.mode === "live" && cs.status === "awaiting-proposal";
+    btn.disabled = !canPropose;
+    if (sel) sel.disabled = !canPropose;
+    var note = $("#propose-note");
+    if (note) {
+      note.textContent = canPropose
+        ? "Trading has ended and the expiry print is on record. Proposing posts the " + fmtM(cs.bond) + " mUSDC bond into escrow and opens the dispute window."
+        : cs.steps.proposal
+          ? "This case already has a proposal on record (" + cs.steps.proposal.outcome.toUpperCase() + ", bonded). The form opens on the next case whose trading has just ended."
+          : "The form opens when this market's trading ends and the expiry print is recorded.";
+    }
+    if (canPropose && !btn.dataset.wired) {
+      btn.dataset.wired = "1";
+      btn.addEventListener("click", function () {
+        btn.disabled = true;
+        btn.textContent = "Posting bond…";
+        fetchT(S.base + "/api/cases/" + cs.id + "/propose", {
+          method: "POST", headers: { "content-type": "application/json" },
+          body: JSON.stringify({ outcome: sel.value.toLowerCase() })
+        }, 300000).then(function (r) {
+          return r.json().then(function (j) { if (!r.ok) throw new Error(j.error || ("HTTP " + r.status)); return j; });
+        }).then(function (updated) {
+          var i = S.cases.findIndex(function (x) { return x.id === updated.id; });
+          if (i >= 0) S.cases[i] = updated;
+          S.current = updated;
+          renderMarket(updated);
+        }).catch(function (e) {
+          btn.disabled = false;
+          btn.textContent = "Propose with bond";
+          if (note) note.textContent = "Proposal failed: " + e.message;
+        });
+      });
+    }
+  }
+
+  // ---------- case.html (the receipt) ----------
+  function renderCase(cs) {
+    var s = cs.steps;
+    var finalOutcome = s.resolve ? s.resolve.outcome : (s.ruling ? s.ruling.outcome : null);
+    document.title = "Case " + cs.id + ": SOL above " + fmtP(cs.strike) + " · Sentenza";
+    var h1 = $(".page-head h1");
+    if (h1) h1.textContent = cs.question;
+    var headStamp = $(".page-head .stamp");
+    if (headStamp) headStamp.outerHTML = stampHTML(cs, ' style="margin-top:.5rem"');
+    var crumb = $(".page-head .mono");
+    if (crumb) crumb.innerHTML = '<a href="markets.html">The docket</a> · Case file ' + cs.id;
+    var meta = $(".page-head .file-meta");
+    if (meta) meta.innerHTML = "Price market · Strike " + fmtP(cs.strike) + " · Feed: SOL/USD · Market address " +
+      '<a class="sig" href="' + addrUrl(cs.market) + '" target="_blank" rel="noopener">' + short(cs.market) + "</a>";
+
+    var rulingFile = $(".detail-main .file");
+    if (rulingFile) {
+      var fhStamp = $(".file-head .stamp", rulingFile);
+      if (fhStamp && s.ruling) fhStamp.outerHTML = '<span class="stamp stamp-settled"><i class="fa-solid fa-stamp" aria-hidden="true"></i> Ruled ' + s.ruling.outcome.toUpperCase() + " · Named admin</span>";
+      var stages = $(".stages", rulingFile);
+      if (stages) stages.innerHTML = stagesHTML(cs);
+      var judgment = $(".judgment", rulingFile);
+      if (judgment && s.expiryPrice && s.proposal) {
+        var ex = s.expiryPrice;
+        var story = s.proposal.agreesWithFeed
+          ? "The proposal claimed " + s.proposal.outcome.toUpperCase() + ", and the evidence agreed: " + sourceLabel(ex.source) + " printed SOL/USD at <strong>" + fmtP(ex.price) + "</strong> at expiry, " + (ex.price > cs.strike ? "above" : "below") + " the " + fmtP(cs.strike) + " strike, so the feed settles " + ex.correctOutcome.toUpperCase() + "."
+          : "The proposal claimed " + s.proposal.outcome.toUpperCase() + ". The evidence said otherwise: " + sourceLabel(ex.source) + " printed SOL/USD at <strong>" + fmtP(ex.price) + "</strong> at expiry, " + (ex.price > cs.strike ? "above" : "below") + " the " + fmtP(cs.strike) + " strike, so the feed settles " + ex.correctOutcome.toUpperCase() + ".";
+        if (s.dispute && s.ruling) story += " The dispute was filed, the named admin ruled <strong>" + s.ruling.outcome.toUpperCase() + "</strong>, and the market settled to " + s.ruling.outcome.toUpperCase() + (s.resolve ? " at " + fmtT(s.resolve.at) : "") + ".";
+        else if (s.ruling) story += " No dispute stood against it, the named admin ruled <strong>" + s.ruling.outcome.toUpperCase() + "</strong>, and the bond was returned.";
+        judgment.innerHTML = story;
+      }
+      var dl = $(".file-sec dl", rulingFile);
+      if (dl && s.proposal) {
+        var winnerSide = finalOutcome ? finalOutcome.toUpperCase() : "the winning side";
+        dl.innerHTML =
+          '<div class="kv"><dt>Proposed outcome</dt><dd>' + s.proposal.outcome.toUpperCase() + ", by " + short(s.proposal.by) + "</dd></div>" +
+          '<div class="kv"><dt>Proposer bond</dt><dd>' + fmtM(s.proposal.bond) + " mUSDC" + (s.settlement ? (s.ruling && !s.ruling.proposalUpheld && s.dispute ? ", forfeited" : ", settled from escrow") : ", in escrow") + "</dd></div>" +
+          '<div class="kv"><dt>Disputed by</dt><dd>' + (s.dispute ? short(s.dispute.by) + ", " + fmtM(s.dispute.bond) + " mUSDC matched" : "No dispute filed") + "</dd></div>" +
+          '<div class="kv"><dt>Winners</dt><dd>' + winnerSide + " holders claim 1 mUSDC per token</dd></div>";
+      }
+      var checks = $(".checks", rulingFile);
+      if (checks && s.expiryPrice) {
+        var items = [];
+        items.push(['<i class="fa-solid fa-circle-check tick" aria-hidden="true"></i>', "Print recorded at expiry: <strong>" + fmtP(s.expiryPrice.price) + "</strong> (" + esc(sourceLabel(s.expiryPrice.source)) + ")"]);
+        if (s.proposal) {
+          items.push(s.proposal.agreesWithFeed
+            ? ['<i class="fa-solid fa-circle-check tick" aria-hidden="true"></i>', "Proposal agreed with the print: <strong>both settle " + s.expiryPrice.correctOutcome.toUpperCase() + "</strong>"]
+            : ['<i class="fa-solid fa-circle-xmark cross" aria-hidden="true"></i>', "Proposal contradicted the print: <strong>it said " + s.proposal.outcome.toUpperCase() + ", the print settled " + s.expiryPrice.correctOutcome.toUpperCase() + "</strong>"]);
+        }
+        if (s.proposal) items.push(['<i class="fa-solid fa-circle-check tick" aria-hidden="true"></i>', "Dispute window closed: <strong>" + fmtT(s.proposal.windowClosesAt) + "</strong>"]);
+        if (s.ruling) items.push(['<i class="fa-solid fa-circle-check tick" aria-hidden="true"></i>', "Ruling published: <strong>" + s.ruling.outcome.toUpperCase() + ", named admin</strong>"]);
+        if (s.settlement) items.push(['<i class="fa-solid fa-circle-check tick" aria-hidden="true"></i>', "Bonds released from escrow: <strong>" + fmtM(s.settlement.amount) + " mUSDC</strong>"]);
+        checks.innerHTML = items.map(function (it) { return "<li>" + it[0] + "<span>" + it[1] + "</span></li>"; }).join("");
+      }
+      var rec = $(".record", rulingFile);
+      if (rec) rec.innerHTML = recordHTML(cs);
+    }
+
+    // Evidence panel
+    var sideFiles = $$(".detail-side .file");
+    var evFile = sideFiles[0];
+    if (evFile && s.expiryPrice) {
+      var sc = scaleHTML(cs, s.expiryPrice.price, "Print at expiry");
+      var scaleEl = $(".scale", evFile);
+      if (scaleEl) { scaleEl.innerHTML = sc.html; scaleEl.setAttribute("aria-label", "Print " + fmtP(s.expiryPrice.price) + " against strike " + fmtP(cs.strike) + ". The feed settles " + sc.verdict + "."); }
+      var sv = $(".scale-verdict", evFile);
+      if (sv) sv.innerHTML = "The print sits <strong>" + fmtP(sc.diff) + " " + (sc.above ? "above" : "below") + " the strike</strong>, so the feed settles " + sc.verdict + ". The price source for this read is recorded on the case, not assumed.";
+      var edl = $("dl", evFile);
+      if (edl) {
+        edl.innerHTML =
+          '<div class="kv"><dt>Feed verdict</dt><dd>' + s.expiryPrice.correctOutcome.toUpperCase() + "</dd></div>" +
+          '<div class="kv"><dt>Proposal said</dt><dd>' + (s.proposal ? s.proposal.outcome.toUpperCase() : "None") + "</dd></div>" +
+          '<div class="kv"><dt>Print source</dt><dd>' + esc(sourceLabel(s.expiryPrice.source)) + "</dd></div>" +
+          '<div class="kv"><dt>Market address</dt><dd class="mono"><a class="sig" href="' + addrUrl(cs.market) + '" target="_blank" rel="noopener">' + short(cs.market) + "</a></dd></div>";
+      }
+    }
+    // Money ledger
+    var ledgerFile = sideFiles[1];
+    if (ledgerFile && s.settlement) {
+      var rows = "";
+      if (s.dispute && s.ruling && !s.ruling.proposalUpheld) {
+        rows =
+          '<tr><td>Proposer bond<span class="sub">' + short(s.proposal.by) + '</span></td><td>Forfeited, paid to the disputer</td><td class="num">' + fmtM(cs.bond) + " mUSDC</td></tr>" +
+          '<tr><td>Dispute bond<span class="sub">' + short(s.dispute.by) + '</span></td><td>Returned to the disputer</td><td class="num">' + fmtM(cs.bond) + " mUSDC</td></tr>" +
+          '<tr><td>Proposer payout</td><td>None. The proposal fell.</td><td class="num">0 mUSDC</td></tr>' +
+          '<tr class="total"><td colspan="2">Paid to the disputer in total</td><td class="num">' + fmtM(s.settlement.amount) + " mUSDC</td></tr>";
+      } else if (s.dispute && s.ruling && s.ruling.proposalUpheld) {
+        rows =
+          '<tr><td>Dispute bond<span class="sub">' + short(s.dispute.by) + '</span></td><td>Forfeited, paid to the proposer</td><td class="num">' + fmtM(cs.bond) + " mUSDC</td></tr>" +
+          '<tr><td>Proposer bond<span class="sub">' + short(s.proposal.by) + '</span></td><td>Returned to the proposer</td><td class="num">' + fmtM(cs.bond) + " mUSDC</td></tr>" +
+          '<tr class="total"><td colspan="2">Paid to the proposer in total</td><td class="num">' + fmtM(s.settlement.amount) + " mUSDC</td></tr>";
+      } else {
+        rows =
+          '<tr><td>Proposer bond<span class="sub">' + short(s.proposal.by) + '</span></td><td>Returned, proposal undisputed</td><td class="num">' + fmtM(cs.bond) + " mUSDC</td></tr>" +
+          '<tr class="total"><td colspan="2">Paid out of escrow in total</td><td class="num">' + fmtM(s.settlement.amount) + " mUSDC</td></tr>";
+      }
+      if (s.claims) {
+        rows += '<tr><td>Winner claim<span class="sub">' + short(s.claims.winner.by) + '</span></td><td>Claimed from the market at 1 mUSDC per winning token</td><td class="num">' + fmtM(s.claims.winner.paid) + " mUSDC</td></tr>";
+      }
+      var tbody = $("tbody", ledgerFile);
+      if (tbody) tbody.innerHTML = rows;
+    }
+    // Transactions
+    var txFile = sideFiles[2];
+    if (txFile) {
+      var note = $(".file-sec p.small", txFile);
+      if (note) note.textContent = "Every signature opens the transaction on the Solana explorer (devnet cluster). Bond movements also carry a Memo program record onchain.";
+      var rows2 = [];
+      function txRow(label, sig) { if (sig) rows2.push('<tr><td>' + label + '</td><td class="mono"><a class="sig" href="' + txUrl(sig) + '" target="_blank" rel="noopener">' + short(sig) + ' <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i></a></td></tr>'); }
+      txRow("Market created", s.create.sig);
+      (s.trades || []).forEach(function (tr) { txRow("Trade " + tr.side.toUpperCase(), tr.sig); });
+      if (s.proposal) txRow("Proposal bond", s.proposal.sig);
+      if (s.dispute) txRow("Dispute bond", s.dispute.sig);
+      if (s.resolve) txRow("Resolution", s.resolve.sig);
+      if (s.settlement) txRow("Bond payout", s.settlement.sig);
+      if (s.claims && s.claims.winner) txRow("Winner claim", s.claims.winner.sig);
+      var tb2 = $("tbody", txFile);
+      if (tb2) tb2.innerHTML = rows2.join("");
+    }
+  }
+
+  // ---------- markets.html (the docket) ----------
+  function renderMarkets() {
+    var docket = $(".docket");
+    if (!docket || !S.cases.length) return;
+    var counts = { all: 0, trading: 0, window: 0, disputed: 0, settled: 0 };
+    var rows = S.cases.slice().reverse().map(function (cs) {
+      var s = cs.steps;
+      var bucket = cs.status === "trading" ? "trading" : (cs.status === "disputed" || cs.status === "ruled") ? "disputed" : (cs.status === "resolved" || cs.status === "settled") ? "settled" : "window";
+      counts.all++; counts[bucket]++;
+      var href = bucket === "settled" ? "case.html?case=" + cs.id : "market.html?case=" + cs.id;
+      var next;
+      if (cs.status === "trading") next = "<strong>Trading ends " + fmtT(cs.endTs) + ".</strong> Strike " + fmtP(cs.strike) + ", set from the " + esc(sourceLabel(cs.priceAtCreate.source)) + " read at creation.";
+      else if (s.proposal && !s.ruling) next = "<strong>" + (s.dispute ? "Disputed. " : "In its dispute window. ") + "</strong>Proposal on record: " + s.proposal.outcome.toUpperCase() + (s.expiryPrice ? ", against a print that settles " + s.expiryPrice.correctOutcome.toUpperCase() : "") + ", with " + fmtM(cs.bond) + " mUSDC bonded" + (s.dispute ? " on each side" : "") + ".";
+      else if (s.settlement) next = "<strong>Ruled " + s.resolve.outcome.toUpperCase() + ".</strong> " + esc(s.settlement.detail) + " Settled " + fmtT(s.settlement.at) + ".";
+      else next = "<strong>Awaiting the next step.</strong> See the case file for the record so far.";
+      return '<a class="drow" href="' + href + '" data-status="' + bucket + '">' +
+        '<div class="drow-top"><span class="drow-no">Case ' + cs.id + " · Price market · Strike " + fmtP(cs.strike) + "</span>" + stampHTML(cs) + "</div>" +
+        "<h3>" + esc(cs.question) + "</h3>" +
+        '<p class="next"><i class="fa-solid fa-file-lines" aria-hidden="true"></i><span>' + next + "</span></p></a>";
+    }).join("");
+    docket.innerHTML = rows;
+    $$("[data-filter]").forEach(function (btn) {
+      var n = $(".n", btn);
+      if (n) n.textContent = counts[btn.dataset.filter] != null ? counts[btn.dataset.filter] : "";
+    });
+    var lede = $(".page-head .lede");
+    if (lede) lede.textContent = S.mode === "live"
+      ? "Live from the resolver service: every market below was created through Sentenza and carries the Sentenza resolver as its resolution authority."
+      : "The most recent case on file, recorded by the resolver service. Every market created through Sentenza carries the Sentenza resolver as its resolution authority.";
+  }
+
+  // ---------- index.html (home: featured case + hero ruling card) ----------
+  function renderHome(cs) {
+    var s = cs.steps;
+    var settled = cs.status === "settled" || Boolean(s.settlement);
+    var outcome = s.resolve ? s.resolve.outcome : (s.ruling ? s.ruling.outcome : null);
+
+    var cta = $(".hero-actions .btn-primary");
+    if (cta) {
+      cta.href = (settled ? "case.html?case=" : "market.html?case=") + cs.id;
+      cta.innerHTML = (settled ? "Read the settled case " : "Read the open case ") + '<i class="fa-solid fa-arrow-right" aria-hidden="true"></i>';
+    }
+
+    var aside = $(".hero-side");
+    if (aside) {
+      aside.setAttribute("aria-label", settled ? "The most recent settled case" : "The case open now");
+      var hsT = $(".hs-title", aside);
+      if (hsT) hsT.textContent = settled ? "Most recent ruling" : "On the docket now";
+      var adl = $("dl", aside);
+      if (adl) {
+        var rows = '<div class="kv"><dt>Case</dt><dd>' + cs.id + " · SOL above " + fmtP(cs.strike) + "</dd></div>";
+        rows += '<div class="kv"><dt>State</dt><dd>' + (settled && outcome ? "Ruled " + outcome.toUpperCase() + " · Settled" : esc(cs.status)) + "</dd></div>";
+        if (s.settlement && s.dispute && s.ruling && !s.ruling.proposalUpheld) rows += '<div class="kv"><dt>Bonds</dt><dd>Proposer bond forfeited · Disputer paid ' + fmtM(s.settlement.amount) + " mUSDC</dd></div>";
+        else if (s.settlement) rows += '<div class="kv"><dt>Bonds</dt><dd>Settled · ' + fmtM(s.settlement.amount) + " mUSDC paid out of escrow</dd></div>";
+        else if (s.proposal) rows += '<div class="kv"><dt>Bonds</dt><dd>' + fmtM(s.proposal.bond + (s.dispute ? s.dispute.bond : 0)) + " mUSDC held in escrow</dd></div>";
+        if (s.claims) rows += '<div class="kv"><dt>Winner claim</dt><dd>' + fmtM(s.claims.winner.paid) + " mUSDC</dd></div>";
+        adl.innerHTML = rows;
+      }
+    }
+
+    var file = $("main article.file");
+    if (!file) return;
+    var section = file.closest("section");
+    if (section) {
+      section.setAttribute("aria-label", settled ? "The most recent settled case" : "The case open now");
+      var h2 = $(".sec-head h2", section);
+      if (h2) h2.textContent = settled ? "The most recent case" : "The case open now";
+      var intro = $(".sec-head p", section);
+      if (intro) intro.textContent = settled
+        ? "Case " + cs.id + ", complete. The proposal, the evidence, the dispute and the ruling are all on the record, and the full file is on the case page."
+        : "Case " + cs.id + ", as it stands. This file is what the ruling reads, and every line of it is public while the window runs.";
+    }
+    file.setAttribute("aria-label", "Case file " + cs.id);
+    var fhNo = $(".fh-no", file);
+    if (fhNo) fhNo.innerHTML = '<i class="fa-solid fa-file-lines" aria-hidden="true"></i> Case file ' + cs.id + " · Opened " + fmtT(cs.createdAt);
+    var fhStamp = $(".file-head .stamp", file);
+    if (fhStamp) fhStamp.outerHTML = stampHTML(cs);
+    var fq = $(".file-q", file);
+    if (fq) fq.textContent = cs.question;
+    var fm = $(".file-meta", file);
+    if (fm) fm.textContent = "Price market · Strike " + fmtP(cs.strike) + " · Feed: SOL/USD · Created through Sentenza, resolver authority held by Sentenza" + (cs.authorityIsResolver ? " and verified onchain" : "") + " · Trading ended " + fmtT(cs.endTs);
+
+    var print = s.expiryPrice ? s.expiryPrice.price : cs.priceAtCreate.price;
+    var sc = scaleHTML(cs, print, s.expiryPrice ? "Print at expiry" : "Latest print");
+    var scaleEl = $(".scale", file);
+    if (scaleEl) { scaleEl.innerHTML = sc.html; scaleEl.setAttribute("aria-label", "Strike " + fmtP(cs.strike) + ". Print " + fmtP(print) + ". The feed settles " + sc.verdict + "."); }
+    var verdictEl = $(".scale-verdict", file);
+    if (verdictEl) verdictEl.innerHTML = "The print sits <strong>" + fmtP(sc.diff) + " " + (sc.above ? "above" : "below") + " the strike</strong>, so the feed settles " + sc.verdict + "." + (s.proposal ? " The proposal on record says " + s.proposal.outcome.toUpperCase() + "." : "");
+    var flag = $(".flag-note", file);
+    if (flag && s.proposal && s.expiryPrice) {
+      flag.innerHTML = s.proposal.agreesWithFeed
+        ? '<i class="fa-solid fa-circle-check" aria-hidden="true"></i><span><strong>Feed check: proposal agrees.</strong> The feed printed ' + fmtP(s.expiryPrice.price) + " at expiry, settling " + s.expiryPrice.correctOutcome.toUpperCase() + ", and the proposal says the same.</span>"
+        : '<i class="fa-solid fa-flag" aria-hidden="true"></i><span><strong>Feed check: proposal contradicted.</strong> The feed printed ' + fmtP(s.expiryPrice.price) + " at expiry (" + esc(sourceLabel(s.expiryPrice.source)) + "), which settles " + s.expiryPrice.correctOutcome.toUpperCase() + ". The proposal says " + s.proposal.outcome.toUpperCase() + ". The flag is public from the minute the proposal lands, and it is part of the evidence the ruling reads.</span>";
+    }
+
+    var tbody = $("tbody", file);
+    if (tbody && s.proposal) {
+      var brows = '<tr><td>Proposer bond<span class="sub">Outcome proposed: ' + s.proposal.outcome.toUpperCase() + '</span></td><td class="mono">' + short(s.proposal.by) + '<span class="sub">' + fmtT(s.proposal.at) + '</span></td><td class="num">' + fmtM(s.proposal.bond) + " mUSDC</td></tr>";
+      if (s.dispute) brows += '<tr><td>Dispute bond<span class="sub">Disputes the proposal</span></td><td class="mono">' + short(s.dispute.by) + '<span class="sub">' + fmtT(s.dispute.at) + '</span></td><td class="num">' + fmtM(s.dispute.bond) + " mUSDC</td></tr>";
+      if (s.settlement) brows += '<tr class="total"><td colspan="2">' + (s.dispute && s.ruling && !s.ruling.proposalUpheld ? "Paid to the disputer: own bond back plus the forfeited proposer bond" : "Paid out of escrow") + '</td><td class="num">' + fmtM(s.settlement.amount) + " mUSDC</td></tr>";
+      else brows += '<tr class="total"><td colspan="2">Held in escrow until the ruling</td><td class="num">' + fmtM(s.proposal.bond + (s.dispute ? s.dispute.bond : 0)) + " mUSDC</td></tr>";
+      tbody.innerHTML = brows;
+    }
+
+    var winBox = $("[data-window]", file);
+    if (winBox) {
+      var labels = $$(".winbar-labels span", winBox);
+      if (s.proposal && !s.ruling) {
+        winBox.dataset.windowTotal = Math.round(cs.windowSecs / 60);
+        if (labels[0]) labels[0].textContent = "Opened " + fmtT(s.proposal.at);
+        if (labels[1]) labels[1].textContent = "Closes " + fmtT(s.proposal.windowClosesAt);
+        setCountdown(Math.floor(new Date(s.proposal.windowClosesAt).getTime() / 1000), "Time left to dispute");
+      } else if (settled) {
+        var cdLabel = $(".cd-label", winBox);
+        if (cdLabel) cdLabel.innerHTML = '<i class="fa-solid fa-clock" aria-hidden="true"></i> Dispute window';
+        var cdTime = $(".cd-time", winBox);
+        if (cdTime) { cdTime.textContent = "Closed"; cdTime.removeAttribute("data-countdown-min"); }
+        var fill = $(".winbar-fill", winBox);
+        if (fill) fill.style.width = "100%";
+        if (labels[0] && s.proposal) labels[0].textContent = "Opened " + fmtT(s.proposal.at);
+        if (labels[1]) labels[1].textContent = outcome ? "Ruled " + outcome.toUpperCase() + " · Settled " + fmtT(s.settlement ? s.settlement.at : s.resolve.at) : "Window closed";
+      }
+    }
+    var fullLink = $$("a", file).filter(function (a) { return /full case file/.test(a.textContent); })[0];
+    if (fullLink) fullLink.href = (settled ? "case.html?case=" : "market.html?case=") + cs.id;
+  }
+
+  // ---------- create.html ----------
+  function renderCreate() {
+    var form = $("form");
+    if (!form) return;
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var note = form.querySelector(".form-note");
+      function showNote(html) { if (note) { note.innerHTML = html; note.classList.add("show"); note.scrollIntoView({ block: "nearest", behavior: "smooth" }); } }
+      if (S.mode !== "live") {
+        showNote("<strong>Service not reachable.</strong> This page is not connected to the resolver service right now, so it cannot open a market. The last recorded case is on the <a href=\"case.html\">case page</a>.");
+        return;
+      }
+      var winSel = $("#window");
+      var durations = [660, 7200, 86400];
+      var durationSecs = durations[winSel ? winSel.selectedIndex : 0] || 660;
+      var btn = form.querySelector('button[type="submit"]');
+      if (btn) { btn.disabled = true; btn.textContent = "Creating the market…"; }
+      fetchT(S.base + "/api/cases", {
+        method: "POST", headers: { "content-type": "application/json" },
+        body: JSON.stringify({ durationSecs: durationSecs })
+      }, 300000).then(function (r) {
+        return r.json().then(function (j) { if (!r.ok) throw new Error(j.error || ("HTTP " + r.status)); return j; });
+      }).then(function (cs) {
+        location.href = "market.html?case=" + cs.id;
+      }).catch(function (err) {
+        if (btn) { btn.disabled = false; btn.textContent = "Create market under Sentenza"; }
+        showNote("<strong>Creation failed.</strong> " + esc(err.message));
+      });
+    });
+  }
+
+  // ---------- boot ----------
+  function boot() {
+    var page = location.pathname.split("/").pop() || "index.html";
+    discover().then(function () {
+      banner();
+      if (page === "markets.html") { renderMarkets(); return; }
+      if (page === "create.html") { renderCreate(); return; }
+      if (page === "index.html") { var hcs = pickCase(); if (hcs) renderHome(hcs); return; }
+      if (page !== "market.html" && page !== "case.html") return;
+      var cs = pickCase();
+      if (!cs) return;
+      S.current = cs;
+      if (page === "market.html") renderMarket(cs); else renderCase(cs);
+      if (S.mode === "live") {
+        setInterval(function () {
+          fetchT(S.base + "/api/cases", {}, 8000).then(function (r) { return r.json(); }).then(function (cases) {
+            S.cases = cases || [];
+            var fresh = S.cases.find(function (x) { return x.id === S.current.id; });
+            if (fresh && JSON.stringify(fresh) !== JSON.stringify(S.current)) {
+              S.current = fresh;
+              if (page === "market.html") renderMarket(fresh); else renderCase(fresh);
+            }
+          }).catch(function () {});
+        }, 15000);
+      }
+    });
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
+  else boot();
+})();
