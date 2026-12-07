@@ -335,8 +335,8 @@
     var rec = $(".record");
     if (rec) rec.innerHTML = recordHTML(cs);
 
-    // Resolution panel
-    var panel = $('.detail-side .file[aria-label="Resolution panel"]') || $(".detail-side .file");
+    // Resolution
+    var panel = $('.detail-side .file[aria-label="Resolution"]') || $(".detail-side .file");
     if (panel) {
       var pStamp = $(".stamp", panel);
       if (pStamp) pStamp.outerHTML = stampHTML(cs);
@@ -528,7 +528,7 @@
         rows =
           '<tr><td>Proposer bond<span class="sub">' + short(s.proposal.by) + '</span></td><td>Forfeited, paid to the disputer</td><td class="num">' + fmtM(cs.bond) + " mUSDC</td></tr>" +
           '<tr><td>Dispute bond<span class="sub">' + short(s.dispute.by) + '</span></td><td>Returned to the disputer</td><td class="num">' + fmtM(cs.bond) + " mUSDC</td></tr>" +
-          '<tr><td>Proposer reward</td><td>None. The proposal fell.</td><td class="num">0 mUSDC</td></tr>' +
+          '<tr><td>Proposer payout</td><td>None. The proposal fell.</td><td class="num">0 mUSDC</td></tr>' +
           '<tr class="total"><td colspan="2">Paid to the disputer in total</td><td class="num">' + fmtM(s.settlement.amount) + " mUSDC</td></tr>";
       } else if (s.dispute && s.ruling && s.ruling.proposalUpheld) {
         rows =
