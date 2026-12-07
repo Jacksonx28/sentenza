@@ -7,7 +7,10 @@
 <meta name="description" content="How Sentenza referees a pm-AMM market end to end: creation with the resolver as authority, bonded proposals, the price check at expiry, the dispute window, the ruling, and settlement.">
 <meta name="page-type" content="software">
 <meta name="site-kind" content="software">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%236E1423'/%3E%3Ctext x='16' y='23' font-family='Georgia' font-size='19' fill='%23FFF6EC' text-anchor='middle'%3ES%3C/text%3E%3C/svg%3E">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<meta name="theme-color" content="#6E1423">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Sentenza">
 <meta property="og:title" content="How a ruling is reached · Sentenza">
@@ -22,16 +25,20 @@
 <meta name="twitter:description" content="Bonded proposals, a price feed check, a public dispute window and a published ruling. The full Sentenza flow, in plain steps.">
 <meta name="twitter:image" content="https://sentenza-gray.vercel.app/og.png">
 <meta name="twitter:image:alt" content="Sentenza wordmark with the line: A result is only a claim until the window closes.">
-<script>(function(){try{var p=localStorage.getItem("sentenza-palette")||"oxblood";var m=localStorage.getItem("sentenza-mode")||"light";document.documentElement.dataset.palette=p;document.documentElement.dataset.mode=m;}catch(e){}})();</script>
+<script>(function(){try{var p=localStorage.getItem("sentenza-palette")||"oxblood";var m=localStorage.getItem("sentenza-mode")||"light";document.documentElement.dataset.palette=p;document.documentElement.dataset.mode=m;var fi=document.querySelector('link[rel="icon"][type="image/svg+xml"]');if(fi&&/^(oxblood|parchment|indigo)$/.test(p))fi.href="assets/favicon-"+p+".svg";}catch(e){}})();</script>
 <link rel="stylesheet" href="assets/fonts.css">
 <link rel="stylesheet" href="assets/fontawesome/css/all.min.css">
 <link rel="stylesheet" href="assets/styles.css">
+<link rel="stylesheet" href="assets/motion.css">
+<link rel="stylesheet" href="assets/v5.css">
+<link rel="stylesheet" href="assets/v7.css">
 </head>
 <body>
-<div class="jurisdiction"><div class="wrap"><span>Solana devnet</span><span>Amounts in mUSDC (mock USDC)</span></div></div>
+<svg class="sz-sprite" aria-hidden="true" focusable="false" width="0" height="0"><symbol id="sz-glyph" viewBox="0 0 640 512"><path transform="matrix(1 0 0 -1 0 448)" d="M384 416H512H384H512Q526 416 535 407Q544 398 544 384Q544 370 535 361Q526 352 512 352H398Q389 312 352 295V0H512Q526 0 535 -9Q544 -18 544 -32Q544 -46 535 -55Q526 -64 512 -64H320H128Q114 -64 105 -55Q96 -46 96 -32Q96 -18 105 -9Q114 0 128 0H288V295Q251 312 242 352H128Q114 352 105 361Q96 370 96 384Q96 398 105 407Q114 416 128 416H256Q279 447 320 448Q361 447 384 416ZM440 128H584H440H584L512 252L440 128ZM512 32Q464 33 429 55Q395 77 386 111Q383 128 393 143L488 306Q496 320 512 320Q528 319 536 306L631 143Q641 128 638 111Q629 77 595 55Q560 33 512 32ZM127 252 54 128 127 252 54 128H199L127 252ZM1 111Q-2 128 8 143L103 306Q111 320 127 320Q143 319 151 306L246 143Q256 128 253 111Q244 77 209 55Q175 33 127 32Q79 33 44 55Q10 77 1 111Z"/></symbol></svg>
+<div class="jurisdiction"><div class="clerk"><span class="clerk-net"><span class="clerk-dot" aria-hidden="true"></span>Solana devnet · amounts in mUSDC<span class="clerk-mock"> (mock USDC)</span></span><span class="clerk-clock" aria-label="Current time, UTC">UTC --:--:--</span></div></div>
 <header class="site-header">
   <div class="wrap header-in">
-    <a class="logo" href="index.html"><span class="logo-mark" aria-hidden="true"><i class="fa-solid fa-scale-balanced"></i></span>Sentenza</a>
+    <a class="logo" href="index.html"><svg class="logo-glyph" aria-hidden="true" focusable="false"><use href="#sz-glyph"/></svg><span class="logo-word">Sentenza</span></a>
     <nav class="main-nav" aria-label="Main">
       <a href="markets.html">Markets</a>
       <a href="how.html" aria-current="page">How it works</a>
@@ -39,25 +46,38 @@
       <a href="create.html">Create a market</a>
     </nav>
     <div class="header-tools">
-      <div class="palette-switch" role="group" aria-label="Colour direction">
-        <span class="ps-label">Colour</span>
-        <button class="swatch" data-set-palette="parchment" aria-pressed="false" aria-label="Ink and Parchment" title="Ink and Parchment"></button>
-        <button class="swatch" data-set-palette="oxblood" aria-pressed="true" aria-label="Oxblood Court" title="Oxblood Court"></button>
-        <button class="swatch" data-set-palette="indigo" aria-pressed="false" aria-label="Indigo Docket" title="Indigo Docket"></button>
+      <div class="theme-pick">
+        <button class="theme-btn" type="button" aria-expanded="false" aria-controls="theme-list" aria-label="Colour theme: Oxblood Court">
+          <span class="tp-dot" aria-hidden="true"><svg class="" aria-hidden="true" focusable="false"><use href="#sz-glyph"/></svg></span><span class="tp-name" aria-hidden="true">Oxblood</span><i class="fa-solid fa-chevron-down tp-chev" aria-hidden="true"></i>
+        </button>
+        <div class="theme-list" id="theme-list" role="group" aria-label="Colour theme" hidden>
+          <p class="tl-k" aria-hidden="true">Colour theme</p>
+          <button class="theme-opt" type="button" data-set-palette="oxblood" aria-pressed="true"><span class="to-tile" data-pal="oxblood"><svg class="" aria-hidden="true" focusable="false"><use href="#sz-glyph"/></svg></span><span class="to-t"><b>Oxblood Court</b><small>Burgundy and plum, the default</small></span><i class="fa-solid fa-check to-check" aria-hidden="true"></i></button><button class="theme-opt" type="button" data-set-palette="parchment" aria-pressed="false"><span class="to-tile" data-pal="parchment"><svg class="" aria-hidden="true" focusable="false"><use href="#sz-glyph"/></svg></span><span class="to-t"><b>Ink and Parchment</b><small>Wine red and brass on paper</small></span><i class="fa-solid fa-check to-check" aria-hidden="true"></i></button><button class="theme-opt" type="button" data-set-palette="indigo" aria-pressed="false"><span class="to-tile" data-pal="indigo"><svg class="" aria-hidden="true" focusable="false"><use href="#sz-glyph"/></svg></span><span class="to-t"><b>Indigo Docket</b><small>Indigo and teal on slate</small></span><i class="fa-solid fa-check to-check" aria-hidden="true"></i></button>
+        </div>
       </div>
-      <button class="mode-toggle" data-mode-toggle aria-label="Toggle dark mode">
+      <button class="mode-toggle" type="button" data-mode-toggle="" aria-label="Toggle dark mode">
         <i class="fa-solid fa-moon icon-moon" aria-hidden="true"></i>
         <i class="fa-solid fa-sun icon-sun" aria-hidden="true"></i>
       </button>
       <a class="btn btn-primary btn-sm header-cta" href="create.html">Open a market</a>
+      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-menu" aria-label="Menu"><span class="mb-lines" aria-hidden="true"></span></button>
     </div>
   </div>
-  <nav class="nav-row" aria-label="Main"><div class="wrap">
-    <a href="markets.html">Markets</a>
-    <a href="how.html" aria-current="page">How it works</a>
-    <a href="case.html">Cases</a>
-    <a href="create.html">Create a market</a>
-  </div></nav>
+  <div class="site-menu" id="site-menu" hidden>
+    <div class="wrap">
+      <nav aria-label="Main"><ul class="sm-links">
+        <li><a href="markets.html"><span class="sm-n" aria-hidden="true">01</span>Markets<i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a></li>
+        <li><a href="how.html" aria-current="page"><span class="sm-n" aria-hidden="true">02</span>How it works<i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a></li>
+        <li><a href="case.html"><span class="sm-n" aria-hidden="true">03</span>Cases<i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a></li>
+        <li><a href="create.html"><span class="sm-n" aria-hidden="true">04</span>Create a market<i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a></li>
+      </ul></nav>
+      <div class="sm-theme" role="group" aria-label="Colour theme">
+        <p class="tl-k" aria-hidden="true">Colour theme</p>
+        <div class="sm-opts"><button class="theme-opt" type="button" data-set-palette="oxblood" aria-pressed="true"><span class="to-tile" data-pal="oxblood"><svg class="" aria-hidden="true" focusable="false"><use href="#sz-glyph"/></svg></span><span class="to-t"><b>Oxblood Court</b><small>Burgundy and plum, the default</small></span><i class="fa-solid fa-check to-check" aria-hidden="true"></i></button><button class="theme-opt" type="button" data-set-palette="parchment" aria-pressed="false"><span class="to-tile" data-pal="parchment"><svg class="" aria-hidden="true" focusable="false"><use href="#sz-glyph"/></svg></span><span class="to-t"><b>Ink and Parchment</b><small>Wine red and brass on paper</small></span><i class="fa-solid fa-check to-check" aria-hidden="true"></i></button><button class="theme-opt" type="button" data-set-palette="indigo" aria-pressed="false"><span class="to-tile" data-pal="indigo"><svg class="" aria-hidden="true" focusable="false"><use href="#sz-glyph"/></svg></span><span class="to-t"><b>Indigo Docket</b><small>Indigo and teal on slate</small></span><i class="fa-solid fa-check to-check" aria-hidden="true"></i></button></div>
+      </div>
+      <a class="btn btn-primary sm-cta" href="create.html">Open a market <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+    </div>
+  </div>
 </header>
 
 <main>
@@ -68,7 +88,7 @@
 
   <section style="padding-top:2.2rem" aria-label="The flow">
     <div class="wrap">
-      <ol class="proc">
+      <ol class="proc proc-six">
         <li><span class="p-num" aria-hidden="true">1</span><div class="p-body"><h3>A market opens here</h3><p>A creator writes the question and the end time. For a price market they also set the asset, the strike and the feed. Sentenza creates the market on the pm-AMM with the Sentenza resolver as its resolution authority. That single detail is the foundation: the creator can trade their own market, but they can never settle it.</p></div></li>
         <li><span class="p-num" aria-hidden="true">2</span><div class="p-body"><h3>People trade</h3><p>Anyone trades YES or NO at pm-AMM prices, with their own wallet or a one-tap burner wallet. Every swap pays the standard pm-AMM fee, and half of it goes to the market creator, exactly as it does everywhere else on the engine.</p></div></li>
         <li><span class="p-num" aria-hidden="true">3</span><div class="p-body"><h3>The outcome is proposed, with a bond</h3><p>When trading ends, anyone can propose the outcome by posting a bond. Talk is free; a claim costs money. On price markets the proposal is checked against the price print at expiry, and a proposal that contradicts the feed is flagged on the page for everyone to see.</p><p class="rule"><i class="fa-solid fa-circle-check tick" aria-hidden="true"></i><span>The price print at expiry is recorded on the case page, with its source named.</span></p><p class="rule"><i class="fa-solid fa-circle-xmark cross" aria-hidden="true"></i><span>A proposal that contradicts the print is flagged in public. The flag informs; it does not block.</span></p></div></li>
@@ -114,7 +134,7 @@
     <p class="close-line">Open a market that answers to a referee.</p>
     <a class="btn btn-primary" href="create.html">Create a market <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
     <div class="footer-grid">
-      <a class="logo" href="index.html"><span class="logo-mark" aria-hidden="true"><i class="fa-solid fa-scale-balanced"></i></span>Sentenza</a>
+      <a class="logo" href="index.html"><svg class="logo-glyph" aria-hidden="true" focusable="false"><use href="#sz-glyph"/></svg><span class="logo-word">Sentenza</span></a>
       <nav aria-label="Footer">
         <a href="markets.html">Markets</a>
         <a href="how.html">How it works</a>
@@ -126,5 +146,7 @@
   </div>
 </footer>
 <script src="assets/app.js"></script>
+<script src="assets/motion.js"></script>
+<script src="assets/v7.js"></script>
 </body>
 </html>
