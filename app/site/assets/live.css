@@ -8,6 +8,15 @@
 .live-banner .wrap { display: flex; gap: .55rem; align-items: center; padding-top: .55rem; padding-bottom: .55rem; }
 .live-banner i { color: var(--accent, #6E1423); }
 .live-banner.live-rec { background: var(--surface, #fff); border-bottom-style: dashed; }
+/* Live badge (live.js): logo mark, divider, devnet pill. */
+.live-badge .lb-brand { display: inline-flex; align-items: center; gap: .5rem; font-family: var(--font-display, Georgia, serif); font-weight: 600; font-size: 1.02rem; line-height: 1; color: var(--ink, #2B1216); }
+.live-badge .logo-mark { width: 26px; height: 26px; font-size: .78rem; }
+.live-badge .logo-mark i { color: inherit; }
+.live-badge .lb-div { width: 1px; height: 1.15rem; background: var(--line, #e5d9d2); flex: none; }
+.live-badge .lb-pill { display: inline-flex; align-items: center; gap: .42rem; padding: .3rem .62rem; border: 1px solid var(--line, #e5d9d2); border-radius: 999px; background: var(--surface, #fff); font-size: .76rem; font-weight: 500; line-height: 1; color: var(--ink, #2B1216); }
+.live-badge .lb-dot { width: 7px; height: 7px; border-radius: 50%; background: #1E9E5A; box-shadow: 0 0 0 3px rgba(30, 158, 90, .18); flex: none; }
+@media (prefers-reduced-motion: no-preference) { .live-badge .lb-dot { animation: lbPulse 2.2s ease-in-out infinite; } }
+@keyframes lbPulse { 50% { opacity: .5; } }
 a.sig { font-family: "IBM Plex Mono", monospace; font-size: .82em; text-decoration: underline; text-underline-offset: 2px; word-break: break-all; }
 .action-status { font-size: .85rem; margin-top: .8rem; min-height: 1.2em; }
 .action-status.err { color: var(--accent, #6E1423); font-weight: 600; }
