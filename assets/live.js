@@ -122,7 +122,7 @@
     var div = document.createElement("div");
     if (S.mode === "live") {
       div.className = "live-banner live-on";
-      div.innerHTML = '<div class="wrap"><i class="fa-solid fa-tower-broadcast" aria-hidden="true"></i><span><strong>Live case</strong> from the Sentenza resolver service · Solana devnet · every signature opens on the explorer.</span></div>';
+      div.innerHTML = '<div class="wrap live-badge"><span class="lb-brand"><svg class="logo-glyph" aria-hidden="true" focusable="false"><use href="#sz-glyph"/></svg><span class="logo-word">Sentenza</span></span><span class="lb-div" aria-hidden="true"></span><span class="lb-pill"><span class="lb-dot" aria-hidden="true"></span>devnet</span></div>';
     } else if (S.mode === "recorded") {
       div.className = "live-banner live-rec";
       div.innerHTML = '<div class="wrap"><i class="fa-solid fa-box-archive" aria-hidden="true"></i><span><strong>Most recent completed case</strong>' + (S.recorded && S.recorded.exportedAt ? " · Recorded " + fmtT(S.recorded.exportedAt) : "") + "</span></div>";

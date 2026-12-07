@@ -121,6 +121,16 @@
 :root[data-mode="dark"] .live-banner.live-on i{color:#7CF2A5}
 @media (prefers-reduced-motion:no-preference){.live-banner.live-on i{animation:liveBeat 1.8s ease-in-out infinite}}
 @keyframes liveBeat{50%{opacity:.45}}
+/* Live badge (live.js): logo mark, divider, devnet pill */
+.live-badge .lb-brand{display:inline-flex;align-items:center;gap:.5rem;font-family:var(--font-display);font-weight:600;font-size:1.02rem;line-height:1;color:var(--ink)}
+.live-badge .logo-glyph{width:1.42rem;height:1.14rem}
+.live-badge .logo-word{padding-bottom:.08em}
+.live-badge .lb-div{width:1px;height:1.15rem;background:var(--line);flex:none}
+.live-badge .lb-pill{display:inline-flex;align-items:center;gap:.42rem;padding:.3rem .62rem;border:1px solid var(--line);border-radius:999px;background:var(--surface);font-size:.76rem;font-weight:500;line-height:1;color:var(--ink)}
+.live-badge .lb-dot{width:7px;height:7px;border-radius:50%;background:#1E9E5A;box-shadow:0 0 0 3px color-mix(in srgb,#1E9E5A 20%,transparent);flex:none}
+:root[data-mode="dark"] .live-badge .lb-dot{background:#7CF2A5;box-shadow:0 0 0 3px color-mix(in srgb,#7CF2A5 20%,transparent)}
+@media (prefers-reduced-motion:no-preference){.live-badge .lb-dot{animation:lbPulse 2.2s ease-in-out infinite}}
+@keyframes lbPulse{50%{opacity:.5}}
 
 /* ---------- Hero: the court record ---------- */
 .hero-side.court-record{position:relative;margin-top:2.4rem;padding:0;border:1.5px solid var(--ink);border-radius:10px;background:var(--surface);box-shadow:6px 6px 0 color-mix(in srgb,var(--ink) 14%,transparent)}
