@@ -1,8 +1,10 @@
 // Sentenza live wiring. The design pages were static; this script connects
 // them to the resolver service. If the service answers, the pages show the
-// LIVE case and the action buttons drive the case through its steps. If it
-// does not, the pages fall back to data/latest-case.json (the most recent
-// completed case, exported by the proof run) and say so in the banner.
+// LIVE cases and the action buttons drive a case through its steps. If it
+// does not, the pages fall back to data/cases.json (every completed case,
+// exported by app/export-cases.cjs) or, failing that, to
+// data/latest-case.json (the newest completed case alone), and say so in
+// the banner.
 (function () {
   "use strict";
   var API_BASES = ["", "http://localhost:8787", "http://127.0.0.1:8787"];
@@ -44,16 +46,38 @@
   // Access permission gate, and a parked fetch may never settle, so a
   // localhost probe must never sit in front of the same-origin fallback.
   // Every probe is also raced against a hard timer, not just its abort.
+  // A recorded export is a list of public records, newest first, each the
+  // same shape as latest-case.json: { exportedAt, escrowStart, escrowEnd,
+  // case }. S.cases keeps the canonical order the service uses (oldest
+  // first, matching /api/cases), so the export order is reversed here.
+  function useRecorded(wrappers) {
+    var cases = wrappers.map(function (w) { return w && w.case; }).filter(Boolean);
+    if (!cases.length) return false;
+    S.recorded = wrappers[0];
+    if (S.mode !== "live") {
+      S.mode = "recorded";
+      S.cases = cases.slice().reverse();
+    }
+    return true;
+  }
+
   function loadRecorded() {
-    return fetchT("data/latest-case.json", {}, 4000).then(function (r) {
+    return fetchT("data/cases.json", {}, 4000).then(function (r) {
       if (!r.ok) return false;
       return r.json().then(function (j) {
-        if (!j || !j.case) return false;
-        S.recorded = j;
-        if (S.mode !== "live") { S.mode = "recorded"; S.cases = [j.case]; }
-        return true;
+        return Array.isArray(j) && j.length ? useRecorded(j) : false;
       });
-    }).catch(function () { return false; });
+    }).catch(function () { return false; }).then(function (ok) {
+      if (ok) return true;
+      // Fallback: the single-case export, exactly as before.
+      return fetchT("data/latest-case.json", {}, 4000).then(function (r) {
+        if (!r.ok) return false;
+        return r.json().then(function (j) {
+          if (!j || !j.case) return false;
+          return useRecorded([j]);
+        });
+      }).catch(function () { return false; });
+    });
   }
 
   function probeBase(base, ms) {
@@ -629,7 +653,52 @@
     var lede = $(".page-head .lede");
     if (lede) lede.textContent = S.mode === "live"
       ? "Live from the resolver service: every market below was created through Sentenza and carries the Sentenza resolver as its resolution authority."
-      : "The most recent case on file, recorded by the resolver service. Every market created through Sentenza carries the Sentenza resolver as its resolution authority.";
+      : "Every completed case on file, recorded by the resolver service. Every market created through Sentenza carries the Sentenza resolver as its resolution authority.";
+  }
+
+  // ---------- index.html: recent rulings (newest three settled cases) ----------
+  function rulingSummary(cs) {
+    var s = cs.steps;
+    var outcome = s.resolve ? s.resolve.outcome : (s.ruling ? s.ruling.outcome : null);
+    var parts = [];
+    if (s.proposal && s.expiryPrice) {
+      parts.push("The proposal claimed " + s.proposal.outcome.toUpperCase() + " against a print of " + fmtP(s.expiryPrice.price) + ", " +
+        (s.expiryPrice.price > cs.strike ? "above" : "below") + " the " + fmtP(cs.strike) + " strike.");
+    }
+    if (s.settlement && outcome) {
+      var claim = s.claims ? ", and the " + outcome.toUpperCase() + " winner claimed " + fmtM(s.claims.winner.paid) + " mUSDC." : ".";
+      if (s.dispute && s.ruling && !s.ruling.proposalUpheld) {
+        parts.push("The proposer's " + fmtM(cs.bond) + " mUSDC bond was forfeited, the disputer was paid " + fmtM(s.settlement.amount) + " mUSDC" + claim);
+      } else if (s.dispute && s.ruling && s.ruling.proposalUpheld) {
+        parts.push("The dispute fell: the disputer's " + fmtM(cs.bond) + " mUSDC bond was forfeited, and the proposer was paid " + fmtM(s.settlement.amount) + " mUSDC in total" + claim);
+      } else {
+        parts.push("Nobody disputed, the proposer's " + fmtM(cs.bond) + " mUSDC bond was returned" + claim);
+      }
+    }
+    return parts.join(" ");
+  }
+
+  function renderRulings() {
+    var section = document.querySelector('section[aria-label="Recent rulings"]');
+    if (!section) return;
+    var docket = $(".docket", section);
+    if (!docket) return;
+    var settled = S.cases.filter(function (cs) {
+      return cs.status === "settled" || cs.status === "resolved";
+    }).slice().reverse().slice(0, 3);
+    if (!settled.length) return;
+    docket.innerHTML = settled.map(function (cs) {
+      var s = cs.steps;
+      var outcome = s.resolve ? s.resolve.outcome : (s.ruling ? s.ruling.outcome : null);
+      var settledAt = s.settlement ? s.settlement.at : (s.resolve ? s.resolve.at : cs.createdAt);
+      return '<a class="drow" href="case.html?case=' + cs.id + '">' +
+        '<div class="drow-top"><span class="drow-no">Case ' + cs.id + " · Settled " + fmtT(settledAt) + '</span>' +
+        '<span class="stamp stamp-settled"><i class="fa-solid fa-stamp" aria-hidden="true"></i> Settled</span></div>' +
+        "<h3>" + esc(cs.question) + "</h3>" +
+        '<p class="verdict-line"><i class="fa-solid fa-gavel" aria-hidden="true"></i><span>' +
+        (outcome ? "<strong>Ruled " + outcome.toUpperCase() + ".</strong> " : "") + esc(rulingSummary(cs)) +
+        "</span></p></a>";
+    }).join("");
   }
 
   // ---------- index.html (home: featured case + hero ruling card) ----------
@@ -779,7 +848,7 @@
     try {
       if (page === "markets.html") { renderMarkets(); return; }
       if (page === "create.html") { renderCreate(); return; }
-      if (page === "index.html") { var hcs = pickCase(); if (hcs) renderHome(hcs); return; }
+      if (page === "index.html") { var hcs = pickCase(); if (hcs) renderHome(hcs); renderRulings(); return; }
       if (page !== "market.html" && page !== "case.html") return;
       var cs = pickCase();
       if (!cs) return;
