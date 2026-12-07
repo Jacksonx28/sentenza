@@ -15,7 +15,7 @@ const fs = require("fs");
 const path = require("path");
 const { PublicKey } = require("@solana/web3.js");
 const L = require("./lib.cjs");
-const { quoteSwap, minOutput, marketState } = require("../spike/helpers.cjs");
+const { quoteSwap, minOutput, marketState } = require("./helpers.cjs");
 
 const PORT = Number(process.env.PORT || 8787);
 const SITE_DIR = path.join(__dirname, "site");

@@ -1,4 +1,5 @@
 node_modules/
 keys/
+keys-local/
 data/cases.json
 *.log

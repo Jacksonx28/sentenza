@@ -43,8 +43,7 @@ node server.cjs          # http://localhost:8787
 Environment:
 
 - `PORT`: default 8787.
-- `RPC_URL`: default `https://api.devnet.solana.com`.
-- `SENTENZA_KEYS_DIR`: folder holding the wallet key files
+- `RPC_URL`: default `https://api.devnet.solana.com`.- `SENTENZA_KEYS_DIR`: folder holding the wallet key files
   (`resolver.json`, `escrow.json`, `traderA.json`, `traderB.json`,
   `proposer.json`, `disputer.json`, `creator.json`). Default:
   `../spike/keys`. Keys never leave this machine and are never printed.
@@ -54,6 +53,32 @@ Environment:
   read falls back to Kraken's public SOL/USD ticker, then CoinGecko.
   Every read is tagged with its source on the case record. No code
   change is needed when a key arrives.
+
+## Run it on your own machine
+
+You do not need the original spike wallets. `setup-wallets.cjs` creates
+a fresh set of seven devnet demo wallets and funds them:
+
+```sh
+cd app
+npm install
+node setup-wallets.cjs init     # writes the set to ./keys-local
+```
+
+It prints one manual step: claim devnet SOL for the **resolver**
+address it shows (the funder) at https://faucet.solana.com. Then:
+
+```sh
+node setup-wallets.cjs fund     # spreads SOL to the other wallets and
+                                # claims 1,000 mUSDC each from the
+                                # pm-AMM faucet; safe to re-run, it only
+                                # tops up what is missing
+SENTENZA_KEYS_DIR=./keys-local node server.cjs
+```
+
+Open http://localhost:8787/ and drive cases from the pages. Key files
+in `keys-local/` are secrets for worthless devnet wallets, but keep
+them out of git anyway (the folder is gitignored).
 
 ## The demo sequence
 
