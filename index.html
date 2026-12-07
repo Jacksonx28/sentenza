@@ -4,14 +4,14 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Sentenza: A result is only a claim until the window closes</title>
-<meta name="description" content="Sentenza is the referee layer for pm-AMM prediction markets on Solana. Outcomes are proposed against a bond, checked against the Pyth feed, and open to dispute before anyone is paid.">
+<meta name="description" content="Sentenza is the referee layer for pm-AMM prediction markets on Solana. Outcomes are proposed against a bond, checked against the price print at expiry, and open to dispute before anyone is paid.">
 <meta name="page-type" content="software">
 <meta name="site-kind" content="software">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%236E1423'/%3E%3Ctext x='16' y='23' font-family='Georgia' font-size='19' fill='%23FFF6EC' text-anchor='middle'%3ES%3C/text%3E%3C/svg%3E">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Sentenza">
 <meta property="og:title" content="Sentenza: A result is only a claim until the window closes">
-<meta property="og:description" content="The referee layer for pm-AMM prediction markets. Bonded proposals, a Pyth feed check, a public dispute window, and a ruling before winners are paid.">
+<meta property="og:description" content="The referee layer for pm-AMM prediction markets. Bonded proposals, a price print check at expiry, a public dispute window, and a ruling before winners are paid.">
 <meta property="og:url" content="https://sentenza-gray.vercel.app/">
 <meta property="og:image" content="https://sentenza-gray.vercel.app/og.png">
 <meta property="og:image:width" content="1200">
@@ -19,7 +19,7 @@
 <meta property="og:image:alt" content="Sentenza wordmark with the line: A result is only a claim until the window closes.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Sentenza: A result is only a claim until the window closes">
-<meta name="twitter:description" content="The referee layer for pm-AMM prediction markets. Bonded proposals, a Pyth feed check, a public dispute window, and a ruling before winners are paid.">
+<meta name="twitter:description" content="The referee layer for pm-AMM prediction markets. Bonded proposals, a price print check at expiry, a public dispute window, and a ruling before winners are paid.">
 <meta name="twitter:image" content="https://sentenza-gray.vercel.app/og.png">
 <meta name="twitter:image:alt" content="Sentenza wordmark with the line: A result is only a claim until the window closes.">
 <script>(function(){try{var p=localStorage.getItem("sentenza-palette")||"oxblood";var m=localStorage.getItem("sentenza-mode")||"light";document.documentElement.dataset.palette=p;document.documentElement.dataset.mode=m;}catch(e){}})();</script>
@@ -67,7 +67,7 @@
       <div class="hero-text">
         <p class="case-line enter" style="--d:0"><i class="fa-solid fa-scale-balanced" aria-hidden="true"></i> Sentenza · Referee layer for pm-AMM prediction markets</p>
         <h1 class="enter" style="--d:.08">A result is only a claim until the <em>window closes.</em></h1>
-        <p class="lede enter" style="--d:.16">On the pm-AMM, the wallet that creates a market also settles it, and can name itself the winner. Sentenza removes that power. Outcomes are proposed against a bond, checked against the Pyth price feed, and paid only after a public window in which anyone can object.</p>
+        <p class="lede enter" style="--d:.16">On the pm-AMM, the wallet that creates a market also settles it, and can name itself the winner. Sentenza removes that power. Outcomes are proposed against a bond, checked against the price print at expiry, and paid only after a public window in which anyone can object. The print is Pyth's by design; this devnet build currently reads a tagged public fallback while Pyth Hermes requires an API key, and every case page names the source it used.</p>
         <div class="hero-actions enter" style="--d:.24">
           <a class="btn btn-primary" href="case.html">Read the settled case <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
           <a class="btn btn-ghost" href="markets.html">Browse the docket</a>
@@ -154,7 +154,7 @@
           <tr><th scope="row">Who settles it</th><td>The market creator's wallet</td><td><strong>The Sentenza resolver</strong>, named when the market is created</td></tr>
           <tr><th scope="row">What a result claim costs</th><td>Nothing. The authority simply calls it.</td><td><strong>A bond</strong>, returned only if the claim stands</td></tr>
           <tr><th scope="row">Who can object</th><td>Nobody. There is no window.</td><td><strong>Anyone</strong> who matches the bond before the window closes</td></tr>
-          <tr><th scope="row">The price feed's part</th><td>None. No print is recorded against the claim.</td><td>The <strong>Pyth print at expiry</strong> is recorded and checked against the claim</td></tr>
+          <tr><th scope="row">The price feed's part</th><td>None. No print is recorded against the claim.</td><td>The <strong>price print at expiry</strong> is recorded and checked against the claim</td></tr>
           <tr><th scope="row">When winners are paid</th><td>As soon as the creator settles</td><td><strong>After the window closes</strong>, or after a ruling</td></tr>
           <tr><th scope="row">What stays public</th><td>The settlement transaction</td><td><strong>The whole case</strong>: proposal, evidence, ruling, payouts</td></tr>
         </tbody>
@@ -170,9 +170,9 @@
       </div>
       <ol class="proc">
         <li><span class="p-num" aria-hidden="true">1</span><div class="p-body"><h3>Propose</h3><p>Trading ends. Anyone can propose the outcome by posting a bond in mUSDC. No bond, no claim.</p></div></li>
-        <li><span class="p-num" aria-hidden="true">2</span><div class="p-body"><h3>Feed check</h3><p>On a price market the proposal is compared with the Pyth print at expiry. A claim that fights the print is flagged on the case page, where everyone can see it.</p></div></li>
+        <li><span class="p-num" aria-hidden="true">2</span><div class="p-body"><h3>Feed check</h3><p>On a price market the proposal is compared with the price print at expiry. A claim that fights the print is flagged on the case page, where everyone can see it.</p></div></li>
         <li><span class="p-num" aria-hidden="true">3</span><div class="p-body"><h3>Window</h3><p>A public countdown runs: ten minutes at demo pace, hours in production. Anyone who disagrees can dispute by matching the bond, dollar for dollar.</p></div></li>
-        <li><span class="p-num" aria-hidden="true">4</span><div class="p-body"><h3>Ruling</h3><p>A disputed case goes to the panel with the evidence attached. The losing side of the dispute forfeits its bond to the winner.</p></div></li>
+        <li><span class="p-num" aria-hidden="true">4</span><div class="p-body"><h3>Ruling</h3><p>A disputed case goes to the named admin with the evidence attached. The losing side of the dispute forfeits its bond to the winner.</p></div></li>
         <li><span class="p-num" aria-hidden="true">5</span><div class="p-body"><h3>Settle</h3><p>The resolver settles the market to the outcome that survived. Winners claim 1 mUSDC for every winning token, and the case page stays public as the receipt.</p></div></li>
       </ol>
     </div>
@@ -207,7 +207,7 @@
   <section class="statement" aria-label="What Sentenza cannot do">
     <div class="wrap">
       <p class="big">Sentenza referees only the markets created through Sentenza.</p>
-      <p>A market opened elsewhere on the pm-AMM keeps its own authority, and no ruling here can reach it. For questions no price feed can answer, a panel of people still makes the call. Bonds and windows make a false claim expensive and public, and the evidence stays attached to the case, so any reader can check a ruling against the record it was made from.</p>
+      <p>A market opened elsewhere on the pm-AMM keeps its own authority, and no ruling here can reach it. For questions no price feed can answer, the named admin still makes the call. Bonds and windows make a false claim expensive and public, and the evidence stays attached to the case, so any reader can check a ruling against the record it was made from.</p>
     </div>
   </section>
 </main>

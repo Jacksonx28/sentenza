@@ -138,9 +138,9 @@
       </div>
 
       <div class="detail-side stack">
-        <article class="file" aria-label="Resolution panel">
+        <article class="file" aria-label="Resolution">
           <div class="file-head">
-            <span class="fh-no"><i class="fa-solid fa-gavel" aria-hidden="true"></i> Resolution panel</span>
+            <span class="fh-no"><i class="fa-solid fa-gavel" aria-hidden="true"></i> Resolution</span>
             <span class="stamp stamp-settled"><i class="fa-solid fa-stamp" aria-hidden="true"></i> Ruled NO · Settled</span>
           </div>
           <div class="file-sec">
@@ -180,7 +180,7 @@
 
         <div class="terms">
           <h3>Propose an outcome</h3>
-          <p class="small muted" style="margin-bottom:1.1rem">A proposal needs a bond, and on a price market it is checked against the Pyth print before the window opens.</p>
+          <p class="small muted" style="margin-bottom:1.1rem">A proposal needs a bond, and on a price market it is checked against the price print at expiry before the window opens.</p>
           <div class="field">
             <label for="outcome">Proposed outcome</label>
             <select id="outcome"><option>YES</option><option>NO</option></select>
@@ -188,7 +188,7 @@
           <div class="field">
             <label for="bond">Bond (mUSDC)</label>
             <input id="bond" type="number" value="50" min="1">
-            <p class="hint">Returned with a reward if your proposal stands. Paid to the disputer if you are overruled.</p>
+            <p class="hint">Returned in full if your proposal stands. Paid to the disputer if you are overruled.</p>
           </div>
           <button class="btn btn-ghost btn-block" type="button" id="propose-btn" disabled>Propose with bond</button>
           <p class="small muted" id="propose-note" style="margin-top:.8rem">This case already has a proposal on record (YES, bonded). The form opens on the next case whose trading has just ended.</p>
