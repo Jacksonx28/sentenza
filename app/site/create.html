@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en" data-palette="oxblood" data-mode="light" data-type="software">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Create a market · Sentenza</title>
+<meta name="description" content="Open a pm-AMM prediction market with the Sentenza resolver as its resolution authority, so its result can be challenged before anyone is paid.">
+<meta name="page-type" content="software">
+<meta name="site-kind" content="software">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%236E1423'/%3E%3Ctext x='16' y='23' font-family='Georgia' font-size='19' fill='%23FFF6EC' text-anchor='middle'%3ES%3C/text%3E%3C/svg%3E">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Sentenza">
+<meta property="og:title" content="Create a market · Sentenza">
+<meta property="og:description" content="Open a market that answers to a referee: bonded proposals, a price print check on price markets, and an open dispute window before settlement.">
+<meta property="og:url" content="https://sentenza-gray.vercel.app/create.html">
+<meta property="og:image" content="https://sentenza-gray.vercel.app/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Sentenza wordmark with the line: A result is only a claim until the window closes.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Create a market · Sentenza">
+<meta name="twitter:description" content="Open a market that answers to a referee: bonded proposals, a price print check on price markets, and an open dispute window before settlement.">
+<meta name="twitter:image" content="https://sentenza-gray.vercel.app/og.png">
+<meta name="twitter:image:alt" content="Sentenza wordmark with the line: A result is only a claim until the window closes.">
+<script>(function(){try{var p=localStorage.getItem("sentenza-palette")||"oxblood";var m=localStorage.getItem("sentenza-mode")||"light";document.documentElement.dataset.palette=p;document.documentElement.dataset.mode=m;}catch(e){}})();</script>
+<link rel="stylesheet" href="assets/fonts.css">
+<link rel="stylesheet" href="assets/fontawesome/css/all.min.css">
+<link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+<div class="jurisdiction"><div class="wrap"><span>Solana devnet</span><span>Amounts in mUSDC (mock USDC)</span></div></div>
+<header class="site-header">
+  <div class="wrap header-in">
+    <a class="logo" href="index.html"><span class="logo-mark" aria-hidden="true"><i class="fa-solid fa-scale-balanced"></i></span>Sentenza</a>
+    <nav class="main-nav" aria-label="Main">
+      <a href="markets.html">Markets</a>
+      <a href="how.html">How it works</a>
+      <a href="case.html">Cases</a>
+      <a href="create.html" aria-current="page">Create a market</a>
+    </nav>
+    <div class="header-tools">
+      <div class="palette-switch" role="group" aria-label="Colour direction">
+        <span class="ps-label">Colour</span>
+        <button class="swatch" data-set-palette="parchment" aria-pressed="false" aria-label="Ink and Parchment" title="Ink and Parchment"></button>
+        <button class="swatch" data-set-palette="oxblood" aria-pressed="true" aria-label="Oxblood Court" title="Oxblood Court"></button>
+        <button class="swatch" data-set-palette="indigo" aria-pressed="false" aria-label="Indigo Docket" title="Indigo Docket"></button>
+      </div>
+      <button class="mode-toggle" data-mode-toggle aria-label="Toggle dark mode">
+        <i class="fa-solid fa-moon icon-moon" aria-hidden="true"></i>
+        <i class="fa-solid fa-sun icon-sun" aria-hidden="true"></i>
+      </button>
+      <a class="btn btn-primary btn-sm header-cta" href="create.html">Open a market</a>
+    </div>
+  </div>
+  <nav class="nav-row" aria-label="Main"><div class="wrap">
+    <a href="markets.html">Markets</a>
+    <a href="how.html">How it works</a>
+    <a href="case.html">Cases</a>
+    <a href="create.html" aria-current="page">Create a market</a>
+  </div></nav>
+</header>
+
+<main>
+  <div class="wrap page-head">
+    <h1>Open a market that answers to a referee</h1>
+    <p class="lede">Markets filed here are born with the Sentenza resolver as their resolution authority. You keep your creator fee share; you give up the power to settle your own market. That trade is the point.</p>
+  </div>
+
+  <section style="padding-top:2.4rem" aria-label="Create a market">
+    <div class="wrap detail-grid">
+      <div class="detail-main">
+        <article class="file">
+          <div class="file-head"><span class="fh-no"><i class="fa-solid fa-file-lines" aria-hidden="true"></i> New market filing</span></div>
+          <div class="file-sec">
+            <form id="create-form" novalidate>
+              <div class="field">
+                <label id="type-label">Market type</label>
+                <div class="seg" role="group" aria-labelledby="type-label">
+                  <button type="button" aria-pressed="true" data-toggle-target="#price-fields" data-toggle-show="yes">Price market</button>
+                  <button type="button" aria-pressed="false" data-toggle-target="#price-fields" data-toggle-show="no">Event market</button>
+                </div>
+                <p class="hint">Price markets are checked against the price print at expiry. Event markets are ruled on published sources by the named admin.</p>
+              </div>
+
+              <div class="field">
+                <label for="question">Question</label>
+                <input id="question" type="text" value="Will SOL close above $145 on 7 Dec, 14:00 UTC?" maxlength="120">
+                <p class="hint">Write it so a stranger can tell, at expiry, exactly what YES and NO mean.</p>
+              </div>
+
+              <div id="price-fields">
+                <div class="stack" style="gap:0">
+                  <div class="field">
+                    <label for="asset">Asset</label>
+                    <select id="asset"><option>SOL</option><option>BTC</option><option>ETH</option></select>
+                  </div>
+                  <div class="field">
+                    <label for="feed">Price feed</label>
+                    <select id="feed"><option>Pyth SOL/USD</option><option>Pyth BTC/USD</option><option>Pyth ETH/USD</option></select>
+                  </div>
+                </div>
+                <div class="field">
+                  <label for="strike">Strike price (USD)</label>
+                  <input id="strike" type="number" value="145" step="0.01" min="0">
+                  <p class="hint">The market settles YES if the feed prints above this price at the end time.</p>
+                </div>
+              </div>
+
+              <div class="field">
+                <label for="endtime">End time (UTC)</label>
+                <input id="endtime" type="datetime-local" value="2026-12-07T14:00">
+                <p class="hint">Trading stops here and the resolution clock starts. Minimum run time is five minutes.</p>
+              </div>
+              <div class="field">
+                <label for="window">Dispute window</label>
+                <select id="window"><option>10 minutes (demo pace)</option><option>2 hours</option><option>24 hours</option></select>
+                <p class="hint">How long a proposal can be challenged before it settles the market.</p>
+              </div>
+
+              <div class="field">
+                <label for="seed">Starting liquidity (mUSDC)</label>
+                <input id="seed" type="number" value="250" min="1">
+                <p class="hint">Seeds the pm-AMM pool so the first traders get a fair price. Returned as the market trades and settles.</p>
+              </div>
+
+              <button class="btn btn-primary btn-block" type="submit">Create market under Sentenza</button>
+              <div class="form-note" role="status"><strong>Design preview.</strong> This sheet shows the final create flow. In the live product this button creates the pm-AMM market with the Sentenza resolver as authority and opens its case page.</div>
+            </form>
+          </div>
+        </article>
+      </div>
+
+      <div class="detail-side stack">
+        <div class="terms">
+          <h3>The terms of filing</h3>
+          <dl>
+            <div class="kv"><dt>Resolution authority</dt><dd>Sentenza resolver</dd></div>
+            <div class="kv"><dt>Your fee share</dt><dd>Half of the 2% swap fee</dd></div>
+            <div class="kv"><dt>Proposals</dt><dd>Bonded, feed checked</dd></div>
+            <div class="kv"><dt>Disputes</dt><dd>Open to anyone with the bond</dd></div>
+            <div class="kv"><dt>Your settlement power</dt><dd>None. That is the deal.</dd></div>
+          </dl>
+        </div>
+        <div class="terms">
+          <h3>A fair warning</h3>
+          <p class="small muted">If you want a market where your own wallet picks the winner in private, the pm-AMM will let you create one elsewhere. It just will not be a Sentenza market, it will not be listed on this docket, and traders will be able to see the difference.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="closing">
+  <div class="wrap">
+    <p class="close-line">The record starts with the market you open.</p>
+    <a class="btn btn-primary" href="markets.html">Browse the docket <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+    <div class="footer-grid">
+      <a class="logo" href="index.html"><span class="logo-mark" aria-hidden="true"><i class="fa-solid fa-scale-balanced"></i></span>Sentenza</a>
+      <nav aria-label="Footer">
+        <a href="markets.html">Markets</a>
+        <a href="how.html">How it works</a>
+        <a href="case.html">Cases</a>
+        <a href="create.html">Create a market</a>
+      </nav>
+    </div>
+    <p class="fineprint">Sentenza is a resolution layer for pm-AMM prediction markets on Solana. Markets shown run on devnet with mock USDC while the product is in development. Sentenza only referees markets created through Sentenza.</p>
+    <p class="footer-mark" aria-hidden="true">Sentenza</p>
+  </div>
+</footer>
+<script src="assets/app.js"></script>
+<script src="assets/live.js"></script>
+</body>
+</html>
