@@ -37,35 +37,49 @@
   }
 
   // ---------- discovery ----------
-  function discover() {
-    var chain = Promise.resolve(false);
+  // The recorded case is same-origin and can never be gated, so it loads
+  // FIRST and renders immediately. The live service is probed afterwards
+  // and only upgrades the page if it answers. Reason: from a public HTTPS
+  // origin, browsers can park fetches to localhost behind a Local Network
+  // Access permission gate, and a parked fetch may never settle, so a
+  // localhost probe must never sit in front of the same-origin fallback.
+  // Every probe is also raced against a hard timer, not just its abort.
+  function loadRecorded() {
+    return fetchT("data/latest-case.json", {}, 4000).then(function (r) {
+      if (!r.ok) return false;
+      return r.json().then(function (j) {
+        if (!j || !j.case) return false;
+        S.recorded = j;
+        if (S.mode !== "live") { S.mode = "recorded"; S.cases = [j.case]; }
+        return true;
+      });
+    }).catch(function () { return false; });
+  }
+
+  function probeBase(base, ms) {
+    var attempt = fetchT(base + "/api/status", {}, ms).then(function (r) {
+      if (!r.ok) return null;
+      return r.json().then(function (st) {
+        return fetchT(base + "/api/cases", {}, 8000).then(function (r2) { return r2.json(); }).then(function (cases) {
+          return { status: st, cases: cases || [] };
+        });
+      });
+    }).catch(function () { return null; });
+    var hardStop = new Promise(function (res) { setTimeout(function () { res(null); }, ms + 400); });
+    return Promise.race([attempt, hardStop]);
+  }
+
+  function probeService() {
+    var chain = Promise.resolve(null);
     API_BASES.forEach(function (base) {
       chain = chain.then(function (found) {
-        if (found) return true;
-        return fetchT(base + "/api/status", {}, 2500).then(function (r) {
-          if (!r.ok) return false;
-          return r.json().then(function (st) {
-            S.mode = "live"; S.base = base; S.status = st;
-            return fetchT(base + "/api/cases", {}, 8000).then(function (r2) { return r2.json(); }).then(function (cases) {
-              S.cases = cases || [];
-              return true;
-            });
-          });
-        }).catch(function () { return false; });
+        if (found) return found;
+        return probeBase(base, 2200).then(function (res) {
+          return res ? { base: base, status: res.status, cases: res.cases } : null;
+        });
       });
     });
-    return chain.then(function (found) {
-      if (found) return true;
-      return fetchT("data/latest-case.json", {}, 4000).then(function (r) {
-        if (!r.ok) return false;
-        return r.json().then(function (j) {
-          S.recorded = j;
-          S.cases = j.case ? [j.case] : [];
-          S.mode = "recorded";
-          return true;
-        });
-      }).catch(function () { return false; });
-    });
+    return chain;
   }
 
   function pickCase() {
@@ -79,14 +93,15 @@
   }
 
   function banner() {
-    if ($(".live-banner")) return;
+    var old = $(".live-banner");
+    if (old) old.parentNode.removeChild(old);
     var div = document.createElement("div");
     if (S.mode === "live") {
       div.className = "live-banner live-on";
       div.innerHTML = '<div class="wrap"><i class="fa-solid fa-tower-broadcast" aria-hidden="true"></i><span><strong>Live case</strong> from the Sentenza resolver service · Solana devnet · every signature opens on the explorer.</span></div>';
     } else if (S.mode === "recorded") {
       div.className = "live-banner live-rec";
-      div.innerHTML = '<div class="wrap"><i class="fa-solid fa-box-archive" aria-hidden="true"></i><span><strong>Last recorded case.</strong> The resolver service is not reachable from this page right now, so this is the most recent completed case on file' + (S.recorded && S.recorded.exportedAt ? ", exported " + fmtT(S.recorded.exportedAt) : "") + ".</span></div>";
+      div.innerHTML = '<div class="wrap"><i class="fa-solid fa-box-archive" aria-hidden="true"></i><span><strong>Most recent completed case</strong>' + (S.recorded && S.recorded.exportedAt ? " · Recorded " + fmtT(S.recorded.exportedAt) : "") + "</span></div>";
     } else {
       return;
     }
@@ -137,16 +152,33 @@
     var lo = Math.min(strike, print) * 0.97, hi = Math.max(strike, print) * 1.03;
     if (hi - lo < 1) { lo = strike * 0.97; hi = strike * 1.03; }
     function pct(v) { return Math.max(2, Math.min(98, (v - lo) / (hi - lo) * 100)); }
+    function align(p) { return p < 34 ? "start" : (p > 66 ? "end" : "center"); }
     var verdict = print > strike ? "YES" : "NO";
+    var diff = Math.abs(print - strike);
+    var above = print > strike;
+    var sPct = pct(strike), pPct = pct(print);
+    var chip;
+    if (diff < 0.005) {
+      chip = '<span class="scale-chip chip-flat"><i class="fa-solid fa-equals" aria-hidden="true"></i> Exactly at the strike</span>';
+    } else {
+      chip = '<span class="scale-chip ' + (above ? "chip-up" : "chip-down") + '"><i class="fa-solid fa-arrow-trend-' + (above ? "up" : "down") + '" aria-hidden="true"></i> ' +
+        (above ? "+" : "-") + fmtP(diff) + (above ? " above the strike" : " below the strike") + "</span>";
+    }
     return {
       html:
-        '<div class="scale-strike" style="left:' + pct(strike).toFixed(1) + '%"><span>Strike ' + fmtP(strike) + "</span></div>" +
-        '<div class="scale-print" style="left:' + pct(print).toFixed(1) + '%"><span class="val"><small>' + esc(printLabel) + "</small>" + fmtP(print) + '</span><span class="dot"></span></div>' +
-        '<div class="scale-track"></div>' +
+        '<div class="scale-track">' +
+          '<div class="scale-zone zone-below" style="width:' + sPct.toFixed(1) + '%"></div>' +
+          '<div class="scale-zone zone-above" style="left:' + sPct.toFixed(1) + '%"></div>' +
+        '</div>' +
+        '<div class="scale-strike" style="left:' + sPct.toFixed(1) + '%" data-align="' + align(sPct) + '"><span class="scale-strike-tick"></span><span class="scale-strike-label">Strike ' + fmtP(strike) + "</span></div>" +
+        '<div class="scale-print" style="left:' + pPct.toFixed(1) + '%" data-align="' + align(pPct) + '">' +
+          '<span class="scale-print-label"><small>' + esc(printLabel) + '</small><span class="scale-print-row"><span class="scale-print-val">' + fmtP(print) + "</span>" + chip + "</span></span>" +
+          '<span class="scale-print-stem"></span><span class="scale-pin"></span>' +
+        "</div>" +
         '<span class="scale-min">' + fmtP(lo) + '</span><span class="scale-max">' + fmtP(hi) + "</span>",
       verdict: verdict,
-      diff: Math.abs(print - strike),
-      above: print > strike
+      diff: diff,
+      above: above
     };
   }
 
@@ -268,6 +300,8 @@
   function renderMarket(cs) {
     var s = cs.steps;
     document.title = "Case " + cs.id + ": SOL above " + fmtP(cs.strike) + " · Sentenza";
+    var sec = document.querySelector('section[aria-label^="Case file"]');
+    if (sec) sec.setAttribute("aria-label", "Case file " + cs.id);
     var h1 = $(".page-head h1");
     if (h1) h1.textContent = cs.question;
     var headStamp = $(".page-head .stamp");
@@ -449,6 +483,8 @@
     var s = cs.steps;
     var finalOutcome = s.resolve ? s.resolve.outcome : (s.ruling ? s.ruling.outcome : null);
     document.title = "Case " + cs.id + ": SOL above " + fmtP(cs.strike) + " · Sentenza";
+    var sec = document.querySelector('section[aria-label^="Case file"]');
+    if (sec) sec.setAttribute("aria-label", "Case file " + cs.id);
     var h1 = $(".page-head h1");
     if (h1) h1.textContent = cs.question;
     var headStamp = $(".page-head .stamp");
@@ -696,6 +732,20 @@
   function renderCreate() {
     var form = $("form");
     if (!form) return;
+    if (S.mode === "live") {
+      // The service creates a SOL/USD market struck at the current price;
+      // only the window length on this sheet is honoured today. Say so and
+      // disable the preview-only fields rather than silently ignore them.
+      var note0 = form.querySelector(".form-note");
+      if (note0) note0.innerHTML = "<strong>Connected to the resolver service.</strong> This button creates a real devnet SOL/USD market struck at the current price, with the Sentenza resolver as authority, and opens its case page. Only the dispute window length below is honoured in this build; the question, strike and seed fields are a design preview of the full sheet.";
+      ["#question", "#asset", "#feed", "#strike", "#endtime", "#seed"].forEach(function (sel) {
+        var el = $(sel, form);
+        if (el) el.disabled = true;
+      });
+      $$("[data-toggle-target]", form).forEach(function (b) { b.disabled = true; });
+    }
+    if (form.dataset.wired) return;
+    form.dataset.wired = "1";
     form.addEventListener("submit", function (e) {
       e.preventDefault();
       var note = form.querySelector(".form-note");
@@ -724,10 +774,9 @@
   }
 
   // ---------- boot ----------
-  function boot() {
-    var page = location.pathname.split("/").pop() || "index.html";
-    discover().then(function () {
-      banner();
+  function renderPage(page) {
+    banner();
+    try {
       if (page === "markets.html") { renderMarkets(); return; }
       if (page === "create.html") { renderCreate(); return; }
       if (page === "index.html") { var hcs = pickCase(); if (hcs) renderHome(hcs); return; }
@@ -736,18 +785,44 @@
       if (!cs) return;
       S.current = cs;
       if (page === "market.html") renderMarket(cs); else renderCase(cs);
-      if (S.mode === "live") {
-        setInterval(function () {
-          fetchT(S.base + "/api/cases", {}, 8000).then(function (r) { return r.json(); }).then(function (cases) {
-            S.cases = cases || [];
-            var fresh = S.cases.find(function (x) { return x.id === S.current.id; });
-            if (fresh && JSON.stringify(fresh) !== JSON.stringify(S.current)) {
-              S.current = fresh;
-              if (page === "market.html") renderMarket(fresh); else renderCase(fresh);
-            }
-          }).catch(function () {});
-        }, 15000);
+    } catch (e) {
+      if (window.console && console.error) console.error("Sentenza: render failed for " + page + ":", e);
+    }
+  }
+
+  function startLiveRefresh(page) {
+    if (page !== "market.html" && page !== "case.html") return;
+    setInterval(function () {
+      fetchT(S.base + "/api/cases", {}, 8000).then(function (r) { return r.json(); }).then(function (cases) {
+        S.cases = cases || [];
+        var fresh = S.current && S.cases.find(function (x) { return x.id === S.current.id; });
+        if (fresh && JSON.stringify(fresh) !== JSON.stringify(S.current)) {
+          S.current = fresh;
+          try {
+            if (page === "market.html") renderMarket(fresh); else renderCase(fresh);
+          } catch (e) {
+            if (window.console && console.error) console.error("Sentenza: refresh render failed:", e);
+          }
+        }
+      }).catch(function () {});
+    }, 15000);
+  }
+
+  function boot() {
+    var page = location.pathname.split("/").pop() || "index.html";
+    // Recorded case first: same-origin, renders even if every service
+    // probe is parked or refused. The live probe then upgrades in place.
+    loadRecorded().then(function () {
+      renderPage(page);
+      return probeService();
+    }).then(function (live) {
+      if (live) {
+        S.mode = "live"; S.base = live.base; S.status = live.status; S.cases = live.cases;
+        renderPage(page);
+        startLiveRefresh(page);
       }
+    }).catch(function (e) {
+      if (window.console && console.error) console.error("Sentenza: boot failed:", e);
     });
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
