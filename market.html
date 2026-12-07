@@ -12,20 +12,21 @@
 <meta property="og:site_name" content="Sentenza">
 <meta property="og:title" content="Case SZ-1051: SOL above $140, 5 Dec · Sentenza">
 <meta property="og:description" content="Proposed NO against a Pyth print of $143.87. Disputed, bonded on both sides, and waiting on a ruling before anyone is paid.">
-<meta property="og:url" content="https://sentenza.vercel.app/market.html">
-<meta property="og:image" content="https://sentenza.vercel.app/og.png">
+<meta property="og:url" content="https://sentenza-gray.vercel.app/market.html">
+<meta property="og:image" content="https://sentenza-gray.vercel.app/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Sentenza wordmark with the line: A result is only a claim until the window closes.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Case SZ-1051: SOL above $140, 5 Dec · Sentenza">
 <meta name="twitter:description" content="Proposed NO against a Pyth print of $143.87. Disputed, bonded on both sides, and waiting on a ruling before anyone is paid.">
-<meta name="twitter:image" content="https://sentenza.vercel.app/og.png">
+<meta name="twitter:image" content="https://sentenza-gray.vercel.app/og.png">
 <meta name="twitter:image:alt" content="Sentenza wordmark with the line: A result is only a claim until the window closes.">
 <script>(function(){try{var p=localStorage.getItem("sentenza-palette")||"oxblood";var m=localStorage.getItem("sentenza-mode")||"light";document.documentElement.dataset.palette=p;document.documentElement.dataset.mode=m;}catch(e){}})();</script>
 <link rel="stylesheet" href="assets/fonts.css">
 <link rel="stylesheet" href="assets/fontawesome/css/all.min.css">
 <link rel="stylesheet" href="assets/styles.css">
+<link rel="stylesheet" href="assets/live.css">
 </head>
 <body>
 <div class="jurisdiction"><div class="wrap"><span>Solana devnet</span><span>Amounts in mUSDC (mock USDC)</span></div></div>
@@ -148,7 +149,7 @@
             </dl>
             <ul class="checks">
               <li><i class="fa-solid fa-circle-check tick" aria-hidden="true"></i><span>Pyth print recorded at expiry: <strong>$143.87</strong></span></li>
-              <li><i class="fa-solid fa-circle-xmark cross" aria-hidden="true"></i><span>Proposal agrees with the print: <strong>it says NO</strong></span></li>
+              <li><i class="fa-solid fa-circle-xmark cross" aria-hidden="true"></i><span>Proposal contradicts the print: the print settles YES, <strong>the proposal says NO</strong></span></li>
               <li><i class="fa-solid fa-circle-check tick" aria-hidden="true"></i><span>Bonds matched and locked in escrow: <strong>1,000 mUSDC</strong></span></li>
               <li><i class="fa-regular fa-clock wait" aria-hidden="true"></i><span>Dispute window still open: <strong>closes 15:07 UTC</strong></span></li>
             </ul>
@@ -163,16 +164,17 @@
             <div data-window data-window-total="60">
               <div class="cd-row">
                 <span class="cd-label"><i class="fa-solid fa-clock" aria-hidden="true"></i> Window closes in</span>
-                <span class="cd-time" data-countdown-min="47">47m 00s</span>
+                <span class="cd-time">--m --s</span>
               </div>
               <div class="winbar" aria-hidden="true"><div class="winbar-fill"></div></div>
               <div class="winbar-labels"><span>Opened 14:07 UTC</span><span>Closes 15:07 UTC</span></div>
             </div>
-            <div style="display:grid;gap:.6rem;margin-top:1.3rem">
+            <div id="case-actions" style="display:grid;gap:.6rem;margin-top:1.3rem">
               <button class="btn btn-primary btn-block" type="button">Dispute this proposal</button>
               <button class="btn btn-ghost btn-block" type="button" disabled>Claim winnings</button>
             </div>
-            <p class="small muted" style="margin-top:.9rem">Joining the dispute means matching the 500 mUSDC bond. If the panel upholds the dispute, the proposer's bond is paid to the winning side; if the proposal stands, the dispute bond goes to the proposer. Claiming opens only after the ruling settles the market.</p>
+            <p class="action-status" id="action-status" role="status"></p>
+            <p class="small muted" style="margin-top:.9rem">Joining the dispute means matching the proposer's bond. If the ruling upholds the dispute, the proposer's bond is paid to the disputer; if the proposal stands, the dispute bond goes to the proposer. Claiming opens only after the ruling settles the market.</p>
           </div>
         </article>
 
@@ -188,8 +190,8 @@
             <input id="bond" type="number" value="500" min="1">
             <p class="hint">Returned with a reward if your proposal stands. Paid to the disputer if you are overruled.</p>
           </div>
-          <button class="btn btn-ghost btn-block" type="button" disabled>Propose with bond</button>
-          <p class="small muted" style="margin-top:.8rem">This market already has a proposal on record. The form is live on markets whose trading has just ended.</p>
+          <button class="btn btn-ghost btn-block" type="button" id="propose-btn" disabled>Propose with bond</button>
+          <p class="small muted" id="propose-note" style="margin-top:.8rem">This market already has a proposal on record. The form is live on markets whose trading has just ended.</p>
         </div>
       </div>
     </div>
@@ -214,5 +216,6 @@
   </div>
 </footer>
 <script src="assets/app.js"></script>
+<script src="assets/live.js"></script>
 </body>
 </html>

@@ -12,15 +12,15 @@
 <meta property="og:site_name" content="Sentenza">
 <meta property="og:title" content="Create a market · Sentenza">
 <meta property="og:description" content="Open a market that answers to a referee: bonded proposals, a Pyth check on price markets, and an open dispute window before settlement.">
-<meta property="og:url" content="https://sentenza.vercel.app/create.html">
-<meta property="og:image" content="https://sentenza.vercel.app/og.png">
+<meta property="og:url" content="https://sentenza-gray.vercel.app/create.html">
+<meta property="og:image" content="https://sentenza-gray.vercel.app/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Sentenza wordmark with the line: A result is only a claim until the window closes.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Create a market · Sentenza">
 <meta name="twitter:description" content="Open a market that answers to a referee: bonded proposals, a Pyth check on price markets, and an open dispute window before settlement.">
-<meta name="twitter:image" content="https://sentenza.vercel.app/og.png">
+<meta name="twitter:image" content="https://sentenza-gray.vercel.app/og.png">
 <meta name="twitter:image:alt" content="Sentenza wordmark with the line: A result is only a claim until the window closes.">
 <script>(function(){try{var p=localStorage.getItem("sentenza-palette")||"oxblood";var m=localStorage.getItem("sentenza-mode")||"light";document.documentElement.dataset.palette=p;document.documentElement.dataset.mode=m;}catch(e){}})();</script>
 <link rel="stylesheet" href="assets/fonts.css">
@@ -72,7 +72,7 @@
         <article class="file">
           <div class="file-head"><span class="fh-no"><i class="fa-solid fa-file-lines" aria-hidden="true"></i> New market filing</span></div>
           <div class="file-sec">
-            <form data-demo-form novalidate>
+            <form id="create-form" novalidate>
               <div class="field">
                 <label id="type-label">Market type</label>
                 <div class="seg" role="group" aria-labelledby="type-label">
@@ -168,5 +168,6 @@
   </div>
 </footer>
 <script src="assets/app.js"></script>
+<script src="assets/live.js"></script>
 </body>
 </html>
