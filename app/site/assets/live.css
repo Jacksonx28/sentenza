@@ -25,3 +25,27 @@ select#outcome:disabled, input#bond:disabled { opacity: .6; }
 /* Create form: read-only fact lines and inline validation (live.js). */
 .ro-line { font-size: 1rem; font-weight: 600; padding-top: .55rem; }
 .form-error { color: var(--accent, #6E1423); font-weight: 600; font-size: .9rem; margin-top: .5rem; }
+/* Free-play pop-up (live.js): one card per page per session on the create
+   and market pages, shown only when the resolver service is connected.
+   Centred card on wide screens, bottom sheet on phone widths. */
+.fpop-backdrop { position: fixed; inset: 0; z-index: 200; display: flex; align-items: center; justify-content: center; padding: 1.1rem; background: rgba(43, 18, 22, .52); }
+.fpop-card { position: relative; width: 100%; max-width: 26rem; background: var(--surface, #fff); color: var(--ink, #2B1216); border: 1px solid var(--line, #e5d9d2); border-radius: var(--radius, 14px); box-shadow: 0 24px 60px rgba(43, 18, 22, .35); padding: 1.6rem 1.5rem 1.4rem; }
+.fpop-icon { width: 2.9rem; height: 2.9rem; display: flex; align-items: center; justify-content: center; border-radius: 50%; background: var(--second-soft, #f3e9e2); color: var(--accent, #6E1423); font-size: 1.25rem; margin: 0 0 .9rem; }
+.fpop-card h2 { font-family: var(--font-display, Georgia, serif); font-size: 1.45rem; line-height: 1.15; margin: 0 2rem .55rem 0; }
+.fpop-body { font-size: .95rem; line-height: 1.55; color: var(--ink-2, #5c4a4a); margin: 0 0 1.15rem; }
+.fpop-close { position: absolute; top: .65rem; right: .65rem; width: 2.2rem; height: 2.2rem; border: 0; border-radius: 50%; background: transparent; color: var(--ink-2, #5c4a4a); font-size: 1rem; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+.fpop-close:hover { background: var(--second-soft, #f3e9e2); color: var(--ink, #2B1216); }
+@media (prefers-reduced-motion: no-preference) {
+  .fpop-backdrop { animation: fpopFade .25s ease both; }
+  .fpop-card { animation: fpopUp .3s ease both; }
+}
+@keyframes fpopFade { from { opacity: 0; } }
+@keyframes fpopUp { from { opacity: 0; transform: translateY(10px); } }
+@media (max-width: 640px) {
+  .fpop-backdrop { align-items: flex-end; padding: 0; }
+  .fpop-card { max-width: none; border-bottom: 0; border-radius: var(--radius, 14px) var(--radius, 14px) 0 0; padding: 1.4rem 1.25rem 1.6rem; }
+}
+@media (max-width: 640px) and (prefers-reduced-motion: no-preference) {
+  .fpop-card { animation: fpopSheet .3s ease both; }
+}
+@keyframes fpopSheet { from { opacity: 0; transform: translateY(24px); } }
