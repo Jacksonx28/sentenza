@@ -36,10 +36,9 @@
 </head>
 <body>
 <svg class="sz-sprite" aria-hidden="true" focusable="false" width="0" height="0"><symbol id="sz-glyph" viewBox="0 0 640 512"><path transform="matrix(1 0 0 -1 0 448)" d="M384 416H512H384H512Q526 416 535 407Q544 398 544 384Q544 370 535 361Q526 352 512 352H398Q389 312 352 295V0H512Q526 0 535 -9Q544 -18 544 -32Q544 -46 535 -55Q526 -64 512 -64H320H128Q114 -64 105 -55Q96 -46 96 -32Q96 -18 105 -9Q114 0 128 0H288V295Q251 312 242 352H128Q114 352 105 361Q96 370 96 384Q96 398 105 407Q114 416 128 416H256Q279 447 320 448Q361 447 384 416ZM440 128H584H440H584L512 252L440 128ZM512 32Q464 33 429 55Q395 77 386 111Q383 128 393 143L488 306Q496 320 512 320Q528 319 536 306L631 143Q641 128 638 111Q629 77 595 55Q560 33 512 32ZM127 252 54 128 127 252 54 128H199L127 252ZM1 111Q-2 128 8 143L103 306Q111 320 127 320Q143 319 151 306L246 143Q256 128 253 111Q244 77 209 55Q175 33 127 32Q79 33 44 55Q10 77 1 111Z"/></symbol></svg>
-<div class="jurisdiction"><div class="clerk"><span class="clerk-net"><span class="clerk-dot" aria-hidden="true"></span>Solana devnet · amounts in mUSDC<span class="clerk-mock"> (mock USDC)</span></span><span class="clerk-clock" aria-label="Current time, UTC">UTC --:--:--</span></div></div>
 <header class="site-header">
   <div class="wrap header-in">
-    <a class="logo" href="index.html"><svg class="logo-glyph" aria-hidden="true" focusable="false"><use href="#sz-glyph"/></svg><span class="logo-word">Sentenza</span></a>
+    <a class="logo" href="index.html"><svg class="logo-glyph" aria-hidden="true" focusable="false"><use href="#sz-glyph"/></svg><span class="logo-word">Sentenza</span><span class="devnet-pill"><span class="devnet-dot" aria-hidden="true"></span>devnet</span></a>
     <nav class="main-nav" aria-label="Main">
       <a href="markets.html">Markets</a>
       <a href="how.html">How it works</a>
@@ -95,57 +94,41 @@
           <div class="file-sec">
             <form id="create-form" novalidate>
               <div class="field">
-                <label id="type-label">Market type</label>
-                <div class="seg" role="group" aria-labelledby="type-label">
-                  <button type="button" aria-pressed="true" data-toggle-target="#price-fields" data-toggle-show="yes">Price market</button>
-                  <button type="button" aria-pressed="false" data-toggle-target="#price-fields" data-toggle-show="no">Event market</button>
-                </div>
-                <p class="hint">Price markets are checked against the price print at expiry. Event markets are ruled on published sources by the named admin.</p>
+                <label for="question">Question</label>
+                <input id="question" type="text" value="Will SOL close above $60 on 8 Dec, 14:00 UTC?" maxlength="120">
+                <p class="hint">Price markets are checked against the price print at expiry. Write the question so a stranger can tell, at expiry, exactly what YES and NO mean.</p>
               </div>
 
               <div class="field">
-                <label for="question">Question</label>
-                <input id="question" type="text" value="Will SOL close above $60 on 8 Dec, 14:00 UTC?" maxlength="120">
-                <p class="hint">Write it so a stranger can tell, at expiry, exactly what YES and NO mean.</p>
+                <label>Asset</label>
+                <p class="ro-line">SOL</p>
+                <p class="hint">Sentenza referees SOL price markets in this build.</p>
               </div>
-
-              <div id="price-fields">
-                <div class="stack" style="gap:0">
-                  <div class="field">
-                    <label for="asset">Asset</label>
-                    <select id="asset"><option>SOL</option><option>BTC</option><option>ETH</option></select>
-                  </div>
-                  <div class="field">
-                    <label for="feed">Price feed</label>
-                    <select id="feed"><option>Pyth SOL/USD</option><option>Pyth BTC/USD</option><option>Pyth ETH/USD</option></select>
-                  </div>
-                </div>
-                <div class="field">
-                  <label for="strike">Strike price (USD)</label>
-                  <input id="strike" type="number" value="60" step="0.01" min="0">
-                  <p class="hint">The market settles YES if the feed prints above this price at the end time.</p>
-                </div>
+              <div class="field">
+                <label>Price feed</label>
+                <p class="ro-line" id="feed-line">Public SOL/USD print (tagged source on the case page)</p>
+                <p class="hint">The print at expiry is recorded on the case and checked against every proposal.</p>
+              </div>
+              <div class="field">
+                <label>Strike price</label>
+                <p class="ro-line">Strike is set from the live SOL price the moment the market opens</p>
+                <p class="hint">The market settles YES if the feed prints above the strike at the end time.</p>
               </div>
 
               <div class="field">
                 <label for="endtime">End time (UTC)</label>
-                <input id="endtime" type="datetime-local" value="2026-12-08T14:00">
+                <input id="endtime" type="datetime-local">
                 <p class="hint">Trading stops here and the resolution clock starts. Minimum run time is five minutes.</p>
+                <p class="form-error" id="create-error" role="alert" hidden></p>
               </div>
               <div class="field">
                 <label for="window">Dispute window</label>
-                <select id="window"><option>10 minutes (demo pace)</option><option>2 hours</option><option>24 hours</option></select>
+                <select id="window"><option value="600">10 minutes (demo pace)</option><option value="7200">2 hours</option><option value="86400">24 hours</option></select>
                 <p class="hint">How long a proposal can be challenged before it settles the market.</p>
               </div>
 
-              <div class="field">
-                <label for="seed">Starting liquidity (mUSDC)</label>
-                <input id="seed" type="number" value="250" min="1">
-                <p class="hint">Seeds the pm-AMM pool so the first traders get a fair price. Returned as the market trades and settles.</p>
-              </div>
-
               <button class="btn btn-primary btn-block" type="submit">Create market under Sentenza</button>
-              <div class="form-note" role="status"><strong>Design preview.</strong> This sheet shows the final create flow. In the live product this button creates the pm-AMM market with the Sentenza resolver as authority and opens its case page.</div>
+              <div class="form-note" role="status">Markets opened here are created on Solana devnet by the resolver service, with the Sentenza resolver as their resolution authority, and seeded with 100 mUSDC from the resolver.</div>
             </form>
           </div>
         </article>
