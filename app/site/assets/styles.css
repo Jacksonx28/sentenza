@@ -297,6 +297,18 @@ table.compare td strong{color:var(--ink)}
 .field input,.field select,.field textarea{width:100%;min-height:50px;padding:.7rem .85rem;border:1px solid var(--line);border-radius:var(--radius);background:var(--surface);color:var(--ink);font:inherit;font-size:.97rem;transition:border-color .14s ease, box-shadow .14s ease}
 .field textarea{min-height:96px;resize:vertical}
 .field input:focus,.field select:focus,.field textarea:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb, var(--accent) 35%, transparent)}
+/* Create form: a hairline rule between field groups, so the sections of the
+   filing read apart instead of running together as one text flow. */
+#create-form .field + .field{border-top:1px solid var(--line);padding-top:1.35rem}
+/* End time: a datetime-local control sizes to a wide intrinsic minimum and
+   centres its value (worst on iOS Safari), which pushed it past the card's
+   right edge. Pin it to the card's content box like the other fields, keep
+   the value left-aligned, and hold it at 1rem so iOS does not zoom on focus. */
+.field input[type="datetime-local"]{min-width:0;max-width:100%;font-size:1rem;text-align:left}
+.field input[type="datetime-local"]::-webkit-date-and-time-value{text-align:left}
+@media (max-width:640px){
+  .field input[type="datetime-local"]{-webkit-appearance:none;appearance:none}
+}
 .seg{display:flex;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
 .seg button{flex:1;min-height:50px;background:var(--surface);color:var(--ink-2);border:none;font:inherit;font-weight:600;cursor:pointer;transition:background .15s ease,color .15s ease}
 .seg button[aria-pressed="true"]{background:var(--accent-bg);color:var(--on-accent)}
