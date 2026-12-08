@@ -6,10 +6,7 @@
 <meta name="description" content="Sentenza is the referee layer for pm-AMM prediction markets on Solana. Outcomes are proposed against a bond, checked against the price print at expiry, and open to dispute before anyone is paid.">
 <meta name="page-type" content="software">
 <meta name="site-kind" content="software">
-<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-<link rel="icon" href="assets/favicon-32.png" sizes="32x32" type="image/png">
-<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-<meta name="theme-color" content="#6E1423">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%236E1423'/%3E%3Ctext x='16' y='23' font-family='Georgia' font-size='19' fill='%23FFF6EC' text-anchor='middle'%3ES%3C/text%3E%3C/svg%3E">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Sentenza">
 <meta property="og:title" content="Sentenza: A result is only a claim until the window closes">
@@ -24,22 +21,16 @@
 <meta name="twitter:description" content="The referee layer for pm-AMM prediction markets. Bonded proposals, a price print check at expiry, a public dispute window, and a ruling before winners are paid.">
 <meta name="twitter:image" content="https://sentenza-gray.vercel.app/og.png">
 <meta name="twitter:image:alt" content="Sentenza wordmark with the line: A result is only a claim until the window closes.">
-<script>(function(){try{var p=localStorage.getItem("sentenza-palette")||"oxblood";var m=localStorage.getItem("sentenza-mode")||"light";document.documentElement.dataset.palette=p;document.documentElement.dataset.mode=m;var fi=document.querySelector('link[rel="icon"][type="image/svg+xml"]');if(fi&&/^(oxblood|parchment|indigo)$/.test(p))fi.href="assets/favicon-"+p+".svg";}catch(e){}})();</script>
+<script>(function(){try{var p=localStorage.getItem("sentenza-palette")||"oxblood";var m=localStorage.getItem("sentenza-mode")||"light";document.documentElement.dataset.palette=p;document.documentElement.dataset.mode=m;}catch(e){}})();</script>
 <link rel="stylesheet" href="assets/fonts.css">
 <link rel="stylesheet" href="assets/fontawesome/css/all.min.css">
 <link rel="stylesheet" href="assets/styles.css">
 <link rel="stylesheet" href="assets/live.css">
-<link rel="stylesheet" href="assets/motion.css">
-<link rel="stylesheet" href="assets/v5.css">
-<link rel="stylesheet" href="assets/film.css">
-<link rel="stylesheet" href="assets/v7.css">
 </head>
 <body>
-<svg class="sz-sprite" aria-hidden="true" focusable="false" width="0" height="0"><symbol id="sz-glyph" viewBox="0 0 640 512"><path transform="matrix(1 0 0 -1 0 448)" d="M384 416H512H384H512Q526 416 535 407Q544 398 544 384Q544 370 535 361Q526 352 512 352H398Q389 312 352 295V0H512Q526 0 535 -9Q544 -18 544 -32Q544 -46 535 -55Q526 -64 512 -64H320H128Q114 -64 105 -55Q96 -46 96 -32Q96 -18 105 -9Q114 0 128 0H288V295Q251 312 242 352H128Q114 352 105 361Q96 370 96 384Q96 398 105 407Q114 416 128 416H256Q279 447 320 448Q361 447 384 416ZM440 128H584H440H584L512 252L440 128ZM512 32Q464 33 429 55Q395 77 386 111Q383 128 393 143L488 306Q496 320 512 320Q528 319 536 306L631 143Q641 128 638 111Q629 77 595 55Q560 33 512 32ZM127 252 54 128 127 252 54 128H199L127 252ZM1 111Q-2 128 8 143L103 306Q111 320 127 320Q143 319 151 306L246 143Q256 128 253 111Q244 77 209 55Q175 33 127 32Q79 33 44 55Q10 77 1 111Z"/></symbol></svg>
-<div class="jurisdiction"><div class="clerk"><span class="clerk-net"><span class="clerk-dot" aria-hidden="true"></span>Solana devnet · amounts in mUSDC<span class="clerk-mock"> (mock USDC)</span></span><span class="clerk-clock" aria-label="Current time, UTC">UTC --:--:--</span></div></div>
 <header class="site-header">
   <div class="wrap header-in">
-    <a class="logo" href="index.html"><svg class="logo-glyph" aria-hidden="true" focusable="false"><use href="#sz-glyph"/></svg><span class="logo-word">Sentenza</span></a>
+    <a class="logo" href="index.html"><span class="logo-mark" aria-hidden="true"><i class="fa-solid fa-scale-balanced"></i></span>Sentenza</a>
     <nav class="main-nav" aria-label="Main">
       <a href="markets.html">Markets</a>
       <a href="how.html">How it works</a>
@@ -47,38 +38,25 @@
       <a href="create.html">Create a market</a>
     </nav>
     <div class="header-tools">
-      <div class="theme-pick">
-        <button class="theme-btn" type="button" aria-expanded="false" aria-controls="theme-list" aria-label="Colour theme: Oxblood Court">
-          <span class="tp-dot" aria-hidden="true"><svg class="" aria-hidden="true" focusable="false"><use href="#sz-glyph"/></svg></span><span class="tp-name" aria-hidden="true">Oxblood</span><i class="fa-solid fa-chevron-down tp-chev" aria-hidden="true"></i>
-        </button>
-        <div class="theme-list" id="theme-list" role="group" aria-label="Colour theme" hidden>
-          <p class="tl-k" aria-hidden="true">Colour theme</p>
-          <button class="theme-opt" type="button" data-set-palette="oxblood" aria-pressed="true"><span class="to-tile" data-pal="oxblood"><svg class="" aria-hidden="true" focusable="false"><use href="#sz-glyph"/></svg></span><span class="to-t"><b>Oxblood Court</b><small>Burgundy and plum, the default</small></span><i class="fa-solid fa-check to-check" aria-hidden="true"></i></button><button class="theme-opt" type="button" data-set-palette="parchment" aria-pressed="false"><span class="to-tile" data-pal="parchment"><svg class="" aria-hidden="true" focusable="false"><use href="#sz-glyph"/></svg></span><span class="to-t"><b>Ink and Parchment</b><small>Wine red and brass on paper</small></span><i class="fa-solid fa-check to-check" aria-hidden="true"></i></button><button class="theme-opt" type="button" data-set-palette="indigo" aria-pressed="false"><span class="to-tile" data-pal="indigo"><svg class="" aria-hidden="true" focusable="false"><use href="#sz-glyph"/></svg></span><span class="to-t"><b>Indigo Docket</b><small>Indigo and teal on slate</small></span><i class="fa-solid fa-check to-check" aria-hidden="true"></i></button>
-        </div>
+      <div class="palette-switch" role="group" aria-label="Colour direction">
+        <span class="ps-label">Colour</span>
+        <button class="swatch" data-set-palette="parchment" aria-pressed="false" aria-label="Ink and Parchment" title="Ink and Parchment"></button>
+        <button class="swatch" data-set-palette="oxblood" aria-pressed="true" aria-label="Oxblood Court" title="Oxblood Court"></button>
+        <button class="swatch" data-set-palette="indigo" aria-pressed="false" aria-label="Indigo Docket" title="Indigo Docket"></button>
       </div>
-      <button class="mode-toggle" type="button" data-mode-toggle="" aria-label="Toggle dark mode">
+      <button class="mode-toggle" data-mode-toggle="" aria-label="Toggle dark mode">
         <i class="fa-solid fa-moon icon-moon" aria-hidden="true"></i>
         <i class="fa-solid fa-sun icon-sun" aria-hidden="true"></i>
       </button>
       <a class="btn btn-primary btn-sm header-cta" href="create.html">Open a market</a>
-      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-menu" aria-label="Menu"><span class="mb-lines" aria-hidden="true"></span></button>
     </div>
   </div>
-  <div class="site-menu" id="site-menu" hidden>
-    <div class="wrap">
-      <nav aria-label="Main"><ul class="sm-links">
-        <li><a href="markets.html"><span class="sm-n" aria-hidden="true">01</span>Markets<i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a></li>
-        <li><a href="how.html"><span class="sm-n" aria-hidden="true">02</span>How it works<i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a></li>
-        <li><a href="case.html"><span class="sm-n" aria-hidden="true">03</span>Cases<i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a></li>
-        <li><a href="create.html"><span class="sm-n" aria-hidden="true">04</span>Create a market<i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a></li>
-      </ul></nav>
-      <div class="sm-theme" role="group" aria-label="Colour theme">
-        <p class="tl-k" aria-hidden="true">Colour theme</p>
-        <div class="sm-opts"><button class="theme-opt" type="button" data-set-palette="oxblood" aria-pressed="true"><span class="to-tile" data-pal="oxblood"><svg class="" aria-hidden="true" focusable="false"><use href="#sz-glyph"/></svg></span><span class="to-t"><b>Oxblood Court</b><small>Burgundy and plum, the default</small></span><i class="fa-solid fa-check to-check" aria-hidden="true"></i></button><button class="theme-opt" type="button" data-set-palette="parchment" aria-pressed="false"><span class="to-tile" data-pal="parchment"><svg class="" aria-hidden="true" focusable="false"><use href="#sz-glyph"/></svg></span><span class="to-t"><b>Ink and Parchment</b><small>Wine red and brass on paper</small></span><i class="fa-solid fa-check to-check" aria-hidden="true"></i></button><button class="theme-opt" type="button" data-set-palette="indigo" aria-pressed="false"><span class="to-tile" data-pal="indigo"><svg class="" aria-hidden="true" focusable="false"><use href="#sz-glyph"/></svg></span><span class="to-t"><b>Indigo Docket</b><small>Indigo and teal on slate</small></span><i class="fa-solid fa-check to-check" aria-hidden="true"></i></button></div>
-      </div>
-      <a class="btn btn-primary sm-cta" href="create.html">Open a market <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
-    </div>
-  </div>
+  <nav class="nav-row" aria-label="Main"><div class="wrap">
+    <a href="markets.html">Markets</a>
+    <a href="how.html">How it works</a>
+    <a href="case.html">Cases</a>
+    <a href="create.html">Create a market</a>
+  </div></nav>
 </header>
 
 <main>
@@ -89,138 +67,47 @@
         <h1 class="enter" style="--d:.08">A result is only a claim until the <em>window closes.</em></h1>
         <p class="lede enter" style="--d:.16">On the pm-AMM, the wallet that creates a market also settles it, and can name itself the winner. Sentenza removes that power. Outcomes are proposed against a bond, checked against the price print at expiry, and paid only after a public window in which anyone can object. The print is Pyth's by design; this devnet build currently reads a tagged public fallback while Pyth Hermes requires an API key, and every case page names the source it used.</p>
         <div class="hero-actions enter" style="--d:.24">
-          <a class="btn btn-primary" href="case.html?case=SZ-2005">Read the settled case <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+          <a class="btn btn-primary" href="case.html?case=SZ-2002">Read the settled case <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
           <a class="btn btn-ghost" href="markets.html">Browse the docket</a>
         </div>
-        <a class="film-cue enter" style="--d:.32" href="#sit-in"><span>Sit in on a ruling</span> <i class="fa-solid fa-arrow-down" aria-hidden="true"></i></a>
       </div>
-      <aside class="hero-side court-record enter" style="--d:.32" aria-label="The most recent settled case">
-        <div class="cr-head">
-          <p class="cr-k"><svg aria-hidden="true" focusable="false"><use href="#sz-glyph"/></svg>Court record</p>
-          <p class="cr-chip"><span class="cr-dot" aria-hidden="true"></span><span class="cr-state">On file</span></p>
-        </div>
-        <ul class="cr-stats" aria-label="The record so far">
-          <li><b class="cr-n" data-stat="settled">5</b><span class="cr-l">cases settled on the record</span></li>
-          <li><b class="cr-n" data-stat="overruled">4<small> of 4</small></b><span class="cr-l">false claims overruled</span></li>
-          <li><b class="cr-n" data-stat="paid">400</b><span class="cr-l">mUSDC paid to disputers</span></li>
-        </ul>
-        <div class="cr-body">
-          <p class="hs-title">Most recent ruling</p>
-          <dl><div class="kv"><dt>Case</dt><dd>SZ-2005 · SOL above $59.88</dd></div><div class="kv"><dt>State</dt><dd>Ruled NO · Settled</dd></div><div class="kv"><dt>Bonds</dt><dd>Settled · 50 mUSDC paid out of escrow</dd></div><div class="kv"><dt>Winner claim</dt><dd>20.173224 mUSDC</dd></div></dl>
-        </div>
-        <p class="cr-foot"><a href="markets.html">Browse every case <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a><a class="cr-open" href="markets.html" hidden></a></p>
+      <aside class="hero-side enter" style="--d:.32" aria-label="The most recent settled case">
+        <p class="hs-title">Most recent ruling</p>
+        <dl><div class="kv"><dt>Case</dt><dd>SZ-2002 · SOL above $62.61</dd></div><div class="kv"><dt>State</dt><dd>Ruled YES · Settled</dd></div><div class="kv"><dt>Bonds</dt><dd>Proposer bond forfeited · Disputer paid 100 mUSDC</dd></div><div class="kv"><dt>Winner claim</dt><dd>19.022605 mUSDC</dd></div></dl>
       </aside>
     </div>
   </div>
 
-  <section class="film" id="sit-in" aria-labelledby="film-title">
-    <svg class="film-sprite" aria-hidden="true" focusable="false" width="0" height="0">
-      <symbol id="ic-print" viewBox="0 0 24 24"><path d="M3 9.5h18" stroke-dasharray="1.6 2.6"/><path d="M3 17l5-5 4 2.4 5.4-7.2"/><circle cx="18.2" cy="6.6" r="2.2" fill="currentColor" stroke="none"/><path d="M3 20.6h18"/></symbol>
-      <symbol id="ic-bond" viewBox="0 0 24 24"><ellipse cx="9" cy="6" rx="6.2" ry="2.3"/><path d="M2.8 6v3.6c0 1.3 2.8 2.3 6.2 2.3s6.2-1 6.2-2.3V6"/><path d="M2.8 9.6v3.6c0 1.3 2.8 2.3 6.2 2.3"/><rect x="12.8" y="13.4" width="8.6" height="7.2" rx="1.4"/><path d="M14.8 13.4v-1.9a2.3 2.3 0 0 1 4.6 0v1.9"/><path d="M17.1 16.2v1.7"/></symbol>
-      <symbol id="ic-tag" viewBox="0 0 24 24"><path d="M9 6.5h10a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H9l-5-5.5z"/><circle cx="8.6" cy="12" r="1.3"/><path d="M12.8 10.4h5M12.8 13.6h3.4"/><path d="M7.6 11.1C6.2 8 4.6 5.6 2.6 4.6"/></symbol>
-      <symbol id="ic-match" viewBox="0 0 24 24"><path d="M12 5.2v14.6M7.4 20.6h9.2M3.6 7.4h16.8"/><circle cx="12" cy="4.2" r="1.3"/><path d="M3.6 7.4l-2.4 5.8M3.6 7.4l2.4 5.8M1 13.2a2.6 2.6 0 0 0 5.2 0zM20.4 7.4l-2.4 5.8M20.4 7.4l2.4 5.8M17.8 13.2a2.6 2.6 0 0 0 5.2 0z"/></symbol>
-      <symbol id="ic-gavel" viewBox="0 0 24 24"><g transform="rotate(-45 9.6 8.6)"><rect x="4.6" y="6.2" width="10" height="4.8" rx="1.3"/><path d="M7 6.2v4.8M12.2 6.2v4.8"/></g><path d="M11.6 10.6l8 8"/><path d="M3.2 20.8h9.6M4.8 20.8v-2.2h6.4v2.2"/></symbol>
-      <symbol id="ic-paid" viewBox="0 0 24 24"><circle cx="6" cy="15.4" r="3.2"/><path d="M6 14v2.8"/><path d="M8.2 10.6c2.4-4.6 7.4-5.6 10.2-2.2"/><path d="M18.9 4.7l-.3 3.9-3.8-.7"/><ellipse cx="17.6" cy="15.6" rx="3.6" ry="1.4"/><path d="M14 15.6v2.6c0 .8 1.6 1.4 3.6 1.4s3.6-.6 3.6-1.4v-2.6"/></symbol>
-    </svg>
-    <div class="film-stage">
-      <div class="film-poster" aria-hidden="true"></div>
-      <canvas class="film-canvas" aria-hidden="true"></canvas>
-      <div class="film-shade" aria-hidden="true"></div>
-      <header class="film-open">
-        <p class="film-open-k"><span class="fo-dot" aria-hidden="true"></span>Case SZ-2002 · 7 Dec · Solana devnet</p>
-        <h2 id="film-title">Sit in on <em>a ruling.</em></h2>
-        <p class="film-open-sub">Will SOL close above $62.61? Walk into the court and watch case SZ-2002 decided in six short chapters, every beat taken from the record.</p>
-        <p class="film-open-hint" aria-hidden="true"><span>Scroll to walk in</span> <i class="fa-solid fa-arrow-down"></i></p>
-      </header>
-      <nav class="film-index" aria-label="Chapters of the ruling">
-        <ol>
-          <li><a href="#ch-1" data-ch="0"><span class="fx-n">I</span><span class="fx-t">The print</span></a></li>
-          <li><a href="#ch-2" data-ch="1"><span class="fx-n">II</span><span class="fx-t">The proposal</span></a></li>
-          <li><a href="#ch-3" data-ch="2"><span class="fx-n">III</span><span class="fx-t">The flag</span></a></li>
-          <li><a href="#ch-4" data-ch="3"><span class="fx-n">IV</span><span class="fx-t">The dispute</span></a></li>
-          <li><a href="#ch-5" data-ch="4"><span class="fx-n">V</span><span class="fx-t">The ruling</span></a></li>
-          <li><a href="#ch-6" data-ch="5"><span class="fx-n">VI</span><span class="fx-t">The payout</span></a></li>
-        </ol>
-      </nav>
-      <p class="film-stamp" aria-hidden="true"><i class="fa-solid fa-stamp"></i> Ruled YES</p>
-      <ol class="film-chapters">
-        <li class="fc" id="ch-1" data-i="0">
-          <div class="fc-head"><span class="fc-ic"><svg aria-hidden="true" focusable="false"><use href="#ic-print"/></svg></span><p class="fc-k"><span class="fc-no">Chapter I</span><span class="fc-kt">Trading ends</span></p></div>
-          <h3>The print is in.</h3>
-          <p>At expiry the SOL/USD feed prints $62.70. The strike was $62.61, so the feed says YES.</p>
-          <p class="fc-rec"><span>Print $62.70</span><span>Strike $62.61</span><span>08:54 UTC</span></p>
-          <span class="fc-prog" aria-hidden="true"></span>
-        </li>
-        <li class="fc" id="ch-2" data-i="1">
-          <div class="fc-head"><span class="fc-ic"><svg aria-hidden="true" focusable="false"><use href="#ic-bond"/></svg></span><p class="fc-k"><span class="fc-no">Chapter II</span><span class="fc-kt">Someone proposes</span></p></div>
-          <h3>NO, with money on it.</h3>
-          <p>A wallet proposes NO and locks a 50 mUSDC bond behind it. Nobody gets to call a result for free.</p>
-          <p class="fc-rec"><span>Bond 50 mUSDC</span><span>45Zr…4pZo</span></p>
-          <span class="fc-prog" aria-hidden="true"></span>
-        </li>
-        <li class="fc" id="ch-3" data-i="2">
-          <div class="fc-head"><span class="fc-ic"><svg aria-hidden="true" focusable="false"><use href="#ic-tag"/></svg></span><p class="fc-k"><span class="fc-no">Chapter III</span><span class="fc-kt">Checked against the print</span></p></div>
-          <h3>Flagged in public.</h3>
-          <p>The feed said YES and the proposal says NO. The mismatch is tagged on the record the moment the proposal lands, for anyone to see.</p>
-          <p class="fc-rec"><span>Feed check</span><span>Contradicts the print</span></p>
-          <span class="fc-prog" aria-hidden="true"></span>
-        </li>
-        <li class="fc" id="ch-4" data-i="3">
-          <div class="fc-head"><span class="fc-ic"><svg aria-hidden="true" focusable="false"><use href="#ic-match"/></svg></span><p class="fc-k"><span class="fc-no">Chapter IV</span><span class="fc-kt">Anyone can object</span></p></div>
-          <h3>Disputed. Bond matched.</h3>
-          <p>Another wallet matches the 50 mUSDC and disputes. Both bonds stay locked, and nothing pays out until there is a ruling.</p>
-          <p class="fc-rec"><span>Bond 50 mUSDC</span><span>GEeH…X16Z</span><span>Window 10 min</span></p>
-          <span class="fc-prog" aria-hidden="true"></span>
-        </li>
-        <li class="fc" id="ch-5" data-i="4">
-          <div class="fc-head"><span class="fc-ic"><svg aria-hidden="true" focusable="false"><use href="#ic-gavel"/></svg></span><p class="fc-k"><span class="fc-no">Chapter V</span><span class="fc-kt">The ruling</span></p></div>
-          <h3>Ruled YES.</h3>
-          <p>The named admin reads the evidence and rules YES. The proposal is overruled and its bond is forfeited.</p>
-          <p class="fc-rec"><span>Ruling YES</span><span>Proposal overruled</span></p>
-          <span class="fc-prog" aria-hidden="true"></span>
-        </li>
-        <li class="fc" id="ch-6" data-i="5">
-          <div class="fc-head"><span class="fc-ic"><svg aria-hidden="true" focusable="false"><use href="#ic-paid"/></svg></span><p class="fc-k"><span class="fc-no">Chapter VI</span><span class="fc-kt">Paid out</span></p></div>
-          <h3>The honest side gets paid.</h3>
-          <p>The disputer receives 100 mUSDC: their own bond back plus the forfeited one. YES holders then claim from the market.</p>
-          <p class="fc-rec"><span>Paid 100 mUSDC</span><span>Winner claim 19.022605</span></p>
-          <p class="fc-links"><a href="case.html?case=SZ-2002">Read the full case file <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a><a href="markets.html">Every ruling <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a></p>
-          <span class="fc-prog" aria-hidden="true"></span>
-        </li>
-      </ol>
-    </div>
-  </section>
-
-  <section aria-label="The most recent settled case">
+  <section aria-label="The most recent settled case" style="padding-top:0">
     <div class="wrap">
       <div class="sec-head">
         <h2>The most recent case</h2>
-        <p>Case SZ-2005, complete. The proposal, the evidence and the ruling are all on the record, and the full file is on the case page.</p>
+        <p>Case SZ-2002, complete. The proposal, the evidence, the dispute and the ruling are all on the record, and the full file is on the case page.</p>
       </div>
 
-      <article class="file" aria-label="Case file SZ-2005">
+      <article class="file" aria-label="Case file SZ-2002">
         <div class="file-head">
-          <span class="fh-no"><i class="fa-solid fa-file-lines" aria-hidden="true"></i> Case file SZ-2005 · Opened 7 Dec, 18:56 UTC</span>
-          <span class="stamp stamp-settled"><i class="fa-solid fa-stamp" aria-hidden="true"></i> Ruled NO · Settled</span>
+          <span class="fh-no"><i class="fa-solid fa-file-lines" aria-hidden="true"></i> Case file SZ-2002 · Opened 7 Dec, 08:43 UTC</span>
+          <span class="stamp stamp-settled"><i class="fa-solid fa-stamp" aria-hidden="true"></i> Ruled YES · Settled</span>
         </div>
 
         <div class="file-sec">
-          <p class="file-q">Will SOL close above $59.88 at expiry?</p>
-          <p class="file-meta">Price market · Strike $59.88 · Feed: SOL/USD · Created through Sentenza, resolver authority held by Sentenza and verified onchain · Trading ended 7 Dec, 19:03 UTC</p>
+          <p class="file-q">Will SOL close above $62.61 at expiry?</p>
+          <p class="file-meta">Price market · Strike $62.61 · Feed: SOL/USD · Created through Sentenza, resolver authority held by Sentenza and verified onchain · Trading ended 7 Dec, 08:54 UTC</p>
         </div>
 
         <div class="file-sec">
           <h3>What the feed says</h3>
-          <div class="scale" role="img" aria-label="Strike $59.88. Print $59.74. The feed settles NO."><div class="scale-track"><div class="scale-zone zone-below" style="width:51.8%"></div><div class="scale-zone zone-above" style="left:51.8%"></div></div><div class="scale-strike" style="left:51.8%" data-align="center"><span class="scale-strike-tick"></span><span class="scale-strike-label">Strike $59.88</span></div><div class="scale-print" style="left:48.1%" data-align="center"><span class="scale-print-label"><small>Print at expiry</small><span class="scale-print-row"><span class="scale-print-val">$59.74</span><span class="scale-chip chip-down"><i class="fa-solid fa-arrow-trend-down" aria-hidden="true"></i> -$0.14 below the strike</span></span></span><span class="scale-print-stem"></span><span class="scale-pin"></span></div><span class="scale-min">$57.95</span><span class="scale-max">$61.68</span></div>
-          <p class="scale-verdict">The print sits <strong>$0.14 below the strike</strong>, so the feed settles NO. The proposal on record says NO.</p>
-          <div class="flag-note"><i class="fa-solid fa-circle-check" aria-hidden="true"></i><span><strong>Feed check: proposal agrees.</strong> The feed printed $59.74 at expiry, settling NO, and the proposal says the same.</span></div>
+          <div class="scale" role="img" aria-label="Strike $62.61. Print $62.70. The feed settles YES."><div class="scale-track"><div class="scale-zone zone-below" style="width:48.8%"></div><div class="scale-zone zone-above" style="left:48.8%"></div></div><div class="scale-strike" style="left:48.8%" data-align="center"><span class="scale-strike-tick"></span><span class="scale-strike-label">Strike $62.61</span></div><div class="scale-print" style="left:51.1%" data-align="center"><span class="scale-print-label"><small>Print at expiry</small><span class="scale-print-row"><span class="scale-print-val">$62.70</span><span class="scale-chip chip-up"><i class="fa-solid fa-arrow-trend-up" aria-hidden="true"></i> +$0.09 above the strike</span></span></span><span class="scale-print-stem"></span><span class="scale-pin"></span></div><span class="scale-min">$60.73</span><span class="scale-max">$64.58</span></div>
+          <p class="scale-verdict">The print sits <strong>$0.09 above the strike</strong>, so the feed settles YES. The proposal on record says NO.</p>
+          <div class="flag-note"><i class="fa-solid fa-flag" aria-hidden="true"></i><span><strong>Feed check: proposal contradicted.</strong> The feed printed $62.70 at expiry (Kraken public ticker (fallback while Pyth Hermes needs an API key)), which settles YES. The proposal says NO. The flag is public from the minute the proposal lands, and it is part of the evidence the ruling reads.</span></div>
         </div>
 
         <div class="file-sec">
           <h3>The money at stake</h3>
           <table class="ledger">
             <thead><tr><th scope="col">Bond</th><th scope="col">Posted by</th><th scope="col" class="num">Amount</th></tr></thead>
-            <tbody><tr><td>Proposer bond<span class="sub">Outcome proposed: NO</span></td><td class="mono">45Zr…4pZo<span class="sub">7 Dec, 19:03 UTC</span></td><td class="num">50 mUSDC</td></tr><tr class="total"><td colspan="2">Paid out of escrow</td><td class="num">50 mUSDC</td></tr></tbody>
+            <tbody><tr><td>Proposer bond<span class="sub">Outcome proposed: NO</span></td><td class="mono">45Zr…4pZo<span class="sub">7 Dec, 08:54 UTC</span></td><td class="num">50 mUSDC</td></tr><tr><td>Dispute bond<span class="sub">Disputes the proposal</span></td><td class="mono">GEeH…X16Z<span class="sub">7 Dec, 08:54 UTC</span></td><td class="num">50 mUSDC</td></tr><tr class="total"><td colspan="2">Paid to the disputer: own bond back plus the forfeited proposer bond</td><td class="num">100 mUSDC</td></tr></tbody>
           </table>
           <div data-window="" data-window-total="10">
             <div class="cd-row">
@@ -228,9 +115,9 @@
               <span class="cd-time">Closed</span>
             </div>
             <div class="winbar" aria-hidden="true"><div class="winbar-fill" style="width:100%"></div></div>
-            <div class="winbar-labels"><span>Opened 7 Dec, 19:03 UTC</span><span>Ruled NO · Settled 7 Dec, 19:03 UTC</span></div>
+            <div class="winbar-labels"><span>Opened 7 Dec, 08:54 UTC</span><span>Ruled YES · Settled 7 Dec, 08:54 UTC</span></div>
           </div>
-          <p style="margin-top:1.3rem"><a href="case.html?case=SZ-2005">Open the full case file <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a></p>
+          <p style="margin-top:1.3rem"><a href="case.html?case=SZ-2002">Open the full case file <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a></p>
         </div>
       </article>
     </div>
@@ -245,12 +132,12 @@
       <table class="compare">
         <thead><tr><th scope="col"><span class="muted" style="font-family:var(--font-body);font-size:.85rem;font-weight:500">Question</span></th><th scope="col">The pm-AMM alone</th><th scope="col">Through Sentenza</th></tr></thead>
         <tbody>
-          <tr><th scope="row">Who settles it</th><td><span class="cmp-k">The pm-AMM alone</span><span class="cmp-v">The market creator's wallet</span></td><td><span class="cmp-k">Through Sentenza</span><span class="cmp-v"><strong>The Sentenza resolver</strong>, named when the market is created</span></td></tr>
-          <tr><th scope="row">What a result claim costs</th><td><span class="cmp-k">The pm-AMM alone</span><span class="cmp-v">Nothing. The authority simply calls it.</span></td><td><span class="cmp-k">Through Sentenza</span><span class="cmp-v"><strong>A bond</strong>, returned only if the claim stands</span></td></tr>
-          <tr><th scope="row">Who can object</th><td><span class="cmp-k">The pm-AMM alone</span><span class="cmp-v">Nobody. There is no window.</span></td><td><span class="cmp-k">Through Sentenza</span><span class="cmp-v"><strong>Anyone</strong> who matches the bond before the window closes</span></td></tr>
-          <tr><th scope="row">The price feed's part</th><td><span class="cmp-k">The pm-AMM alone</span><span class="cmp-v">None. No print is recorded against the claim.</span></td><td><span class="cmp-k">Through Sentenza</span><span class="cmp-v">The <strong>price print at expiry</strong> is recorded and checked against the claim</span></td></tr>
-          <tr><th scope="row">When winners are paid</th><td><span class="cmp-k">The pm-AMM alone</span><span class="cmp-v">As soon as the creator settles</span></td><td><span class="cmp-k">Through Sentenza</span><span class="cmp-v"><strong>After the window closes</strong>, or after a ruling</span></td></tr>
-          <tr><th scope="row">What stays public</th><td><span class="cmp-k">The pm-AMM alone</span><span class="cmp-v">The settlement transaction</span></td><td><span class="cmp-k">Through Sentenza</span><span class="cmp-v"><strong>The whole case</strong>: proposal, evidence, ruling, payouts</span></td></tr>
+          <tr><th scope="row">Who settles it</th><td>The market creator's wallet</td><td><strong>The Sentenza resolver</strong>, named when the market is created</td></tr>
+          <tr><th scope="row">What a result claim costs</th><td>Nothing. The authority simply calls it.</td><td><strong>A bond</strong>, returned only if the claim stands</td></tr>
+          <tr><th scope="row">Who can object</th><td>Nobody. There is no window.</td><td><strong>Anyone</strong> who matches the bond before the window closes</td></tr>
+          <tr><th scope="row">The price feed's part</th><td>None. No print is recorded against the claim.</td><td>The <strong>price print at expiry</strong> is recorded and checked against the claim</td></tr>
+          <tr><th scope="row">When winners are paid</th><td>As soon as the creator settles</td><td><strong>After the window closes</strong>, or after a ruling</td></tr>
+          <tr><th scope="row">What stays public</th><td>The settlement transaction</td><td><strong>The whole case</strong>: proposal, evidence, ruling, payouts</td></tr>
         </tbody>
       </table>
     </div>
@@ -306,7 +193,7 @@
     <p class="close-line">Open a market that answers to a referee.</p>
     <a class="btn btn-primary" href="create.html">Create a market <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
     <div class="footer-grid">
-      <a class="logo" href="index.html"><svg class="logo-glyph" aria-hidden="true" focusable="false"><use href="#sz-glyph"/></svg><span class="logo-word">Sentenza</span></a>
+      <a class="logo" href="index.html"><span class="logo-mark" aria-hidden="true"><i class="fa-solid fa-scale-balanced"></i></span>Sentenza<span class="devnet-pill"><span class="devnet-dot" aria-hidden="true"></span>devnet</span></a>
       <nav aria-label="Footer">
         <a href="markets.html">Markets</a>
         <a href="how.html">How it works</a>
@@ -319,9 +206,6 @@
 </footer>
 <script src="assets/app.js"></script>
 <script src="assets/live.js"></script>
-<script src="assets/motion.js"></script>
-<script src="assets/v7.js"></script>
-<script src="assets/film.js"></script>
 
 
 </body></html>
