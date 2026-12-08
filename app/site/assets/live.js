@@ -3,8 +3,8 @@
 // LIVE cases and the action buttons drive a case through its steps. If it
 // does not, the pages fall back to data/cases.json (every completed case,
 // exported by app/export-cases.cjs) or, failing that, to
-// data/latest-case.json (the newest completed case alone), and say so in
-// the banner.
+// data/latest-case.json (the newest completed case alone), with no banner
+// announcement.
 (function () {
   "use strict";
   var API_BASES = ["", "http://localhost:8787", "http://127.0.0.1:8787"];
@@ -117,20 +117,12 @@
   }
 
   function banner() {
+    // Round 9: the banner bar was removed from the design. The header now
+    // carries a static devnet pill, and the pages move from recorded to
+    // live data silently. render() still calls this, so it stays as a safe
+    // no-op that only removes a banner an older cached script may have left.
     var old = $(".live-banner");
-    if (old) old.parentNode.removeChild(old);
-    var div = document.createElement("div");
-    if (S.mode === "live") {
-      div.className = "live-banner live-on";
-      div.innerHTML = '<div class="wrap live-badge"><span class="lb-brand"><span class="logo-mark" aria-hidden="true"><i class="fa-solid fa-scale-balanced"></i></span><span class="lb-word">Sentenza</span></span><span class="lb-div" aria-hidden="true"></span><span class="lb-pill"><span class="lb-dot" aria-hidden="true"></span>devnet</span></div>';
-    } else if (S.mode === "recorded") {
-      div.className = "live-banner live-rec";
-      div.innerHTML = '<div class="wrap"><i class="fa-solid fa-box-archive" aria-hidden="true"></i><span><strong>Most recent completed case</strong>' + (S.recorded && S.recorded.exportedAt ? " · Recorded " + fmtT(S.recorded.exportedAt) : "") + "</span></div>";
-    } else {
-      return;
-    }
-    var main = $("main");
-    if (main) main.parentNode.insertBefore(div, main);
+    if (old && old.parentNode) old.parentNode.removeChild(old);
   }
 
   // ---------- shared case rendering ----------
@@ -798,44 +790,113 @@
   }
 
   // ---------- create.html ----------
+  // The sheet is fully real: every control on it is sent to the service.
+  // Question (custom wording), end time (converted to a duration and
+  // validated on both sides), and the dispute window (stored on the case)
+  // are the inputs. Asset and feed are read-only facts, and there is no
+  // strike input: the pm-AMM has no strike field, so the strike is the
+  // live SOL price recorded when the market opens, and the sheet says so.
   function renderCreate() {
     var form = $("form");
     if (!form) return;
-    if (S.mode === "live") {
-      // The service creates a SOL/USD market struck at the current price;
-      // only the window length on this sheet is honoured today. Say so and
-      // disable the preview-only fields rather than silently ignore them.
-      var note0 = form.querySelector(".form-note");
-      if (note0) note0.innerHTML = "<strong>Connected to the resolver service.</strong> This button creates a real devnet SOL/USD market struck at the current price, with the Sentenza resolver as authority, and opens its case page. Only the dispute window length below is honoured in this build; the question, strike and seed fields are a design preview of the full sheet.";
-      ["#question", "#asset", "#feed", "#strike", "#endtime", "#seed"].forEach(function (sel) {
-        var el = $(sel, form);
-        if (el) el.disabled = true;
-      });
-      $$("[data-toggle-target]", form).forEach(function (b) { b.disabled = true; });
+    var note = form.querySelector(".form-note");
+    var qEl = $("#question", form);
+    var endEl = $("#endtime", form);
+    var winSel = $("#window", form);
+    var errEl = $("#create-error", form);
+    var btn = form.querySelector('button[type="submit"]');
+
+    function showErr(msg) {
+      if (!errEl) return;
+      errEl.textContent = msg || "";
+      errEl.hidden = !msg;
     }
+    function endMs() {
+      if (!endEl || !endEl.value) return NaN;
+      var v = endEl.value;
+      if (v.length === 16) v += ":00";
+      return Date.parse(v + "Z"); // the sheet's end time is read as UTC, as labelled
+    }
+    function validateEnd() {
+      var ms = endMs();
+      if (!isFinite(ms)) { showErr("End time is not a valid date and time."); return 0; }
+      var d = Math.round(ms / 1000) - Math.floor(Date.now() / 1000);
+      if (d <= 300) { showErr("End time must be more than five minutes from now."); return 0; }
+      if (d > 30 * 86400) { showErr("End time must be within 30 days."); return 0; }
+      showErr("");
+      return d;
+    }
+    function suggestQuestion() {
+      if (!qEl || form.dataset.qEdited === "1") return;
+      var price = S.status && S.status.price ? S.status.price.price : null;
+      var ms = endMs();
+      if (price == null || !isFinite(ms)) return;
+      qEl.value = "Will SOL close above $" + Math.round(price) + " on " + fmtT(Math.floor(ms / 1000)) + "?";
+    }
+
+    if (S.mode === "live") {
+      $$("input, select", form).forEach(function (el) { el.disabled = false; });
+      if (btn && form.dataset.creating !== "1") btn.disabled = false;
+      var feedLine = $("#feed-line", form);
+      if (feedLine && S.status && S.status.price) {
+        feedLine.textContent = "SOL/USD · " + sourceLabel(S.status.price.source);
+      }
+      if (endEl && form.dataset.endEdited !== "1" && !endEl.value) {
+        var def = new Date(Math.ceil((Date.now() + 660 * 1000) / 60000) * 60000);
+        var p2 = function (n) { return String(n).padStart(2, "0"); };
+        endEl.value = def.getUTCFullYear() + "-" + p2(def.getUTCMonth() + 1) + "-" + p2(def.getUTCDate()) +
+          "T" + p2(def.getUTCHours()) + ":" + p2(def.getUTCMinutes());
+      }
+      suggestQuestion();
+      if (note) {
+        note.classList.add("show");
+        note.innerHTML = "<strong>Connected to the resolver service.</strong> This button creates a real devnet SOL/USD market with the Sentenza resolver as authority, seeded with 100 mUSDC from the resolver, and opens its case page. The strike is set from the live SOL price the moment the market opens.";
+      }
+    } else {
+      // No service: the honest state, shown up front. Nothing on the
+      // sheet pretends to work.
+      $$("input, select", form).forEach(function (el) { el.disabled = true; });
+      if (btn) btn.disabled = true;
+      if (note) {
+        note.classList.add("show");
+        note.innerHTML = "<strong>Service not reachable.</strong> This page is not connected to the resolver service right now, so it cannot open a market. The last recorded case is on the <a href=\"case.html\">case page</a>.";
+      }
+    }
+
     if (form.dataset.wired) return;
     form.dataset.wired = "1";
+    if (qEl) qEl.addEventListener("input", function () { form.dataset.qEdited = "1"; });
+    if (endEl) endEl.addEventListener("change", function () {
+      form.dataset.endEdited = "1";
+      if (S.mode === "live") { validateEnd(); suggestQuestion(); }
+    });
     form.addEventListener("submit", function (e) {
       e.preventDefault();
-      var note = form.querySelector(".form-note");
       function showNote(html) { if (note) { note.innerHTML = html; note.classList.add("show"); note.scrollIntoView({ block: "nearest", behavior: "smooth" }); } }
       if (S.mode !== "live") {
         showNote("<strong>Service not reachable.</strong> This page is not connected to the resolver service right now, so it cannot open a market. The last recorded case is on the <a href=\"case.html\">case page</a>.");
         return;
       }
-      var winSel = $("#window");
-      var durations = [660, 7200, 86400];
-      var durationSecs = durations[winSel ? winSel.selectedIndex : 0] || 660;
-      var btn = form.querySelector('button[type="submit"]');
+      if (!validateEnd()) {
+        if (errEl) errEl.scrollIntoView({ block: "nearest", behavior: "smooth" });
+        return;
+      }
+      var body = {
+        question: qEl ? qEl.value.trim() : "",
+        endTime: new Date(endMs()).toISOString(),
+        windowSecs: winSel ? Number(winSel.value) : 600
+      };
+      form.dataset.creating = "1";
       if (btn) { btn.disabled = true; btn.textContent = "Creating the market…"; }
       fetchT(S.base + "/api/cases", {
         method: "POST", headers: { "content-type": "application/json" },
-        body: JSON.stringify({ durationSecs: durationSecs })
+        body: JSON.stringify(body)
       }, 300000).then(function (r) {
         return r.json().then(function (j) { if (!r.ok) throw new Error(j.error || ("HTTP " + r.status)); return j; });
       }).then(function (cs) {
         location.href = "market.html?case=" + cs.id;
       }).catch(function (err) {
+        delete form.dataset.creating;
         if (btn) { btn.disabled = false; btn.textContent = "Create market under Sentenza"; }
         showNote("<strong>Creation failed.</strong> " + esc(err.message));
       });
