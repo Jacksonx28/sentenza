@@ -928,6 +928,76 @@
     });
   }
 
+  // ---------- free-play pop-up ----------
+  // Once the service connects, a visitor on the create or market page
+  // gets one card per page per session explaining that play is free:
+  // the resolver service signs and covers every step in devnet mock
+  // USDC, so there is no wallet to fund and nothing to buy. Recorded
+  // mode never shows it: there is nothing live to play against.
+  function maybeFreePop(page) {
+    var kind = page === "create.html" ? "create" : page === "market.html" ? "market" : null;
+    if (!kind) return;
+    if (kind === "market" && !S.current) return;
+    var key = "sz-fpop-" + kind;
+    try { if (sessionStorage.getItem(key)) return; } catch (e) {}
+    setTimeout(function () { openFreePop(kind, key); }, 350);
+  }
+
+  function openFreePop(kind, key) {
+    if ($(".fpop-backdrop")) return;
+    try { sessionStorage.setItem(key, "1"); } catch (e) {}
+    var isCreate = kind === "create";
+    var wrap = document.createElement("div");
+    wrap.className = "fpop-backdrop";
+    wrap.innerHTML =
+      '<div class="fpop-card" role="dialog" aria-modal="true" aria-labelledby="fpop-title">' +
+      '<button class="fpop-close" type="button" aria-label="Close"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>' +
+      '<p class="fpop-icon"><i class="fa-solid fa-coins" aria-hidden="true"></i></p>' +
+      '<h2 id="fpop-title">Claim free mUSDC to test</h2>' +
+      '<p class="fpop-body">' + (isCreate
+        ? "Testing on Sentenza is free. Markets here run on devnet mock USDC, and the resolver service signs and covers every step for you: no wallet to connect, no sign-up, nothing to buy. Fill in the form and the service opens your market."
+        : "Testing on Sentenza is free. This console runs on devnet mock USDC, and the resolver service signs and covers every step for you, trades, bonds and claims included. No wallet to connect, no sign-up, nothing to buy.") + "</p>" +
+      '<button class="btn btn-primary btn-block fpop-go" type="button">' + (isCreate ? "Start playing" : "Run the steps") + "</button>" +
+      "</div>";
+    document.body.appendChild(wrap);
+    var prevFocus = document.activeElement;
+    var prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    var goBtn = $(".fpop-go", wrap);
+    var closeBtn = $(".fpop-close", wrap);
+    function focusTarget() {
+      if (isCreate) { var q = $("#question"); if (q) { q.focus(); return; } }
+      var act = $("#case-actions");
+      if (act) {
+        var b = $$("button", act).filter(function (x) { return !x.disabled; })[0];
+        if (b) { b.focus(); return; }
+        act.setAttribute("tabindex", "-1");
+        act.focus();
+        return;
+      }
+      var pb = $("#propose-btn");
+      if (pb && !pb.disabled) pb.focus();
+    }
+    function close(jump) {
+      document.removeEventListener("keydown", onKey, true);
+      if (wrap.parentNode) wrap.parentNode.removeChild(wrap);
+      document.body.style.overflow = prevOverflow;
+      if (jump) focusTarget();
+      else if (prevFocus && prevFocus.focus) prevFocus.focus();
+    }
+    function onKey(e) {
+      if (e.key === "Escape") { e.preventDefault(); close(false); return; }
+      if (e.key !== "Tab") return;
+      if (e.shiftKey && document.activeElement === closeBtn) { e.preventDefault(); goBtn.focus(); }
+      else if (!e.shiftKey && document.activeElement === goBtn) { e.preventDefault(); closeBtn.focus(); }
+    }
+    document.addEventListener("keydown", onKey, true);
+    wrap.addEventListener("mousedown", function (e) { if (e.target === wrap) close(false); });
+    closeBtn.addEventListener("click", function () { close(false); });
+    goBtn.addEventListener("click", function () { close(true); });
+    goBtn.focus();
+  }
+
   // ---------- boot ----------
   // Other scripts (motion.js, v7.js) read the cases from this event instead
   // of fetching them again.
@@ -985,6 +1055,7 @@
         S.mode = "live"; S.base = live.base; S.status = live.status; S.cases = live.cases;
         renderPage(page);
         startLiveRefresh(page);
+        maybeFreePop(page);
       }
     }).catch(function (e) {
       if (window.console && console.error) console.error("Sentenza: boot failed:", e);
