@@ -14,7 +14,7 @@ a.sig { font-family: "IBM Plex Mono", monospace; font-size: .82em; text-decorati
 .btn[disabled] { opacity: .45; pointer-events: none; }
 select#outcome:disabled, input#bond:disabled { opacity: .6; }
 /* Create form: read-only fact lines and inline validation (live.js). */
-.ro-line { font-size: 1rem; font-weight: 600; padding-top: .55rem; }
+.ro-line { font-size: 1rem; font-weight: 400; color: var(--ink-2, #6E4A50); padding-top: .55rem; }
 .form-error { color: var(--accent, #6E1423); font-weight: 600; font-size: .9rem; margin-top: .5rem; }
 /* Free-play pop-up (live.js): one card per page per session on the create
    and market pages, shown only when the resolver service is connected.
