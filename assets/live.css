@@ -13,3 +13,6 @@ a.sig { font-family: "IBM Plex Mono", monospace; font-size: .82em; text-decorati
 .action-status.err { color: var(--accent, #6E1423); font-weight: 600; }
 .btn[disabled] { opacity: .45; pointer-events: none; }
 select#outcome:disabled, input#bond:disabled { opacity: .6; }
+/* Create form: read-only fact lines and inline validation (live.js). */
+.ro-line { font-size: 1rem; font-weight: 600; padding-top: .55rem; }
+.form-error { color: var(--accent, #6E1423); font-weight: 600; font-size: .9rem; margin-top: .5rem; }

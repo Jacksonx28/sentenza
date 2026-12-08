@@ -234,7 +234,11 @@
     el.setAttribute("aria-hidden", "true");
     el.innerHTML = '<div class="tape-track"></div>';
     var clerk = $(".clerk"), clock = $(".clerk-clock");
-    if (clerk) clerk.insertBefore(el, clock); else header.parentNode.insertBefore(el, header);
+    // Round 9: the clerk's strip was removed from the design, so the tape
+    // and its UTC clock have nowhere to live. Bail out cleanly instead of
+    // falling back to a bar above the header.
+    if (!clerk) return;
+    clerk.insertBefore(el, clock);
     if (loopIO) loopIO.observe(el);
     var sig = "";
     function fill(cases) {
