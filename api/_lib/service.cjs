@@ -19,7 +19,7 @@ const { httpError } = require("./http.cjs");
 const BOND = 50;         // mUSDC, proposer and disputer each
 const TRADE = 10;        // mUSDC per demo trader
 const SEED = 100;        // mUSDC market seed from the resolver
-const WINDOW_SECS = 600; // demo dispute window shown on the case page
+const WINDOW_SECS = 600; // default dispute window; each case stores its own windowSecs
 
 // ---------- lazy singletons ----------
 let _c = null;
@@ -103,9 +103,45 @@ async function buySide(traderKp, marketPk, side) {
 // ---------- step handlers ----------
 async function stepCreate(store, body) {
   const W = wallets();
-  const durationSecs = Number(body.durationSecs || 660);
+  // Run length: an explicit endTime wins; durationSecs stays accepted for
+  // the older callers (proof-run.cjs). The pm-AMM enforces 5 min < d <= 30
+  // days onchain and rejects exactly 300 (InvalidDuration 6012), so the
+  // same bounds are checked here first, with a plain message.
+  let durationSecs;
+  if (body.endTime != null && body.endTime !== "") {
+    const endMs = typeof body.endTime === "number" ? body.endTime * 1000 : Date.parse(body.endTime);
+    if (!Number.isFinite(endMs)) throw httpError(400, "endTime is not a valid date and time");
+    durationSecs = Math.round(endMs / 1000) - nowSecs();
+  } else {
+    durationSecs = Number(body.durationSecs || 660);
+  }
   if (!(durationSecs > 300)) {
-    throw httpError(400, "durationSecs must be greater than 300 (the pm-AMM rejects 300 exactly, InvalidDuration 6012)");
+    throw httpError(400, "the market must run for more than five minutes: the end time is too soon or in the past");
+  }
+  if (durationSecs > 30 * 86400) {
+    throw httpError(400, "the market cannot run for more than 30 days (the pm-AMM rejects longer durations)");
+  }
+  // Dispute window: chosen on the create sheet, stored on the case, and
+  // used for the proposal countdown on the case page.
+  let windowSecs = WINDOW_SECS;
+  if (body.windowSecs != null && body.windowSecs !== "") {
+    windowSecs = Number(body.windowSecs);
+    if (!Number.isInteger(windowSecs) || windowSecs < 60 || windowSecs > 7 * 86400) {
+      throw httpError(400, "windowSecs must be a whole number of seconds between 60 and 604800");
+    }
+  }
+  // Custom question: optional, capped at the form's 120 characters. There
+  // is no strike input anywhere in this contract: the pm-AMM SDK's
+  // CreateMarketInput has no strike field (the onchain market account
+  // stores no price level), so the strike stays what it has always been,
+  // the live SOL price recorded the moment the market opens. The onchain
+  // market name also stays the generated one (SDK names cap at 64 bytes);
+  // the question is the case's display wording.
+  let question = "";
+  if (body.question != null && body.question !== "") {
+    if (typeof body.question !== "string") throw httpError(400, "question must be a string");
+    question = body.question.trim();
+    if (question.length > 120) throw httpError(400, "question is too long: 120 characters maximum");
   }
   const p0 = await L.solPrice();
   const strike = Math.round(p0.price * 100) / 100;
@@ -118,14 +154,14 @@ async function stepCreate(store, body) {
   const m = await resolverClient().fetchMarket(marketPk);
   const authority = m.authority ? m.authority.toBase58() : null;
   const cs = {
-    id, name, question: `Will SOL close above $${strike.toFixed(2)} at expiry?`,
+    id, name, question: question || `Will SOL close above $${strike.toFixed(2)} at expiry?`,
     market: created.marketPda, marketId: created.marketId,
     strike, asset: "SOL/USD",
     priceAtCreate: { price: p0.price, source: p0.source, at: nowIso() },
     createdAt: nowIso(), endTs: m.endTs.toNumber(), durationSecs,
     authority, resolver: W.resolver.publicKey.toBase58(),
     authorityIsResolver: authority === W.resolver.publicKey.toBase58(),
-    bond: BOND, windowSecs: WINDOW_SECS,
+    bond: BOND, windowSecs,
     actors: {
       traderYes: W.traderA.publicKey.toBase58(),
       traderNo: W.traderB.publicKey.toBase58(),
@@ -179,7 +215,7 @@ async function stepPropose(store, cs, body) {
     outcome, bond: BOND, sig, by: W.proposer.publicKey.toBase58(), at: nowIso(),
     agreesWithFeed: outcome === cs.steps.expiryPrice.correctOutcome,
     escrowBefore, escrowAfter,
-    windowClosesAt: new Date(Date.now() + WINDOW_SECS * 1000).toISOString(),
+    windowClosesAt: new Date(Date.now() + (cs.windowSecs || WINDOW_SECS) * 1000).toISOString(),
   };
   await store.save();
   return pub(cs);
