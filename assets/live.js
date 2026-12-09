@@ -674,20 +674,25 @@
   }
 
   // ---------- index.html: court record counters (same math as the docket) ----------
+  // "False claims" are proposals that contradicted the expiry print
+  // (agreesWithFeed === false); the fraction is the overruled share of the
+  // false claims that were decided. This matches the hero tally in v7.js
+  // exactly, so both writers of these counters always agree.
   function renderStats() {
     var settled = S.cases.filter(function (cs) { return cs.status === "settled" || cs.status === "resolved"; });
-    var disputed = 0, overruled = 0, paid = 0;
+    var decidedFalse = 0, overruled = 0, paid = 0;
     settled.forEach(function (cs) {
       var s = cs.steps;
-      if (s.dispute && s.ruling) {
-        disputed++;
-        if (!s.ruling.proposalUpheld) { overruled++; if (s.settlement) paid += s.settlement.amount || 0; }
+      if (s.proposal && s.proposal.agreesWithFeed === false && s.ruling) {
+        decidedFalse++;
+        if (s.ruling.proposalUpheld === false) overruled++;
       }
+      if (s.dispute && s.ruling && s.ruling.proposalUpheld === false && s.settlement) paid += Number(s.settlement.amount) || 0;
     });
     var elS = document.querySelector('[data-stat="settled"]');
     if (elS) elS.textContent = settled.length;
     var elO = document.querySelector('[data-stat="overruled"]');
-    if (elO) elO.innerHTML = overruled + "<small> of " + disputed + "</small>";
+    if (elO) elO.innerHTML = overruled + (decidedFalse ? "<small> of " + decidedFalse + "</small>" : "");
     var elP = document.querySelector('[data-stat="paid"]');
     if (elP) elP.textContent = fmtM(paid);
   }
