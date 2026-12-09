@@ -1,124 +1,131 @@
 {
-  "exportedAt": "2026-12-07T19:03:55.588Z",
+  "exportedAt": "2026-12-08T17:47:16.689Z",
   "escrowStart": 1000,
   "escrowEnd": 1000,
   "case": {
-    "id": "SZ-2005",
-    "name": "SOL above $59.88? Sentenza SZ-2005",
-    "question": "Will SOL close above $59.88 at expiry?",
-    "market": "EdxJiuTHXCDY3YEREKvk7WHS2RmZPosWA4hAF4Q9476M",
-    "marketId": 65946038912727,
-    "strike": 59.88,
+    "id": "SZ-2011",
+    "name": "SOL above $59.79? Sentenza SZ-2011",
+    "question": "Will SOL stay above $55 into the night?",
+    "market": "BKnWQAyyZq9Xx4HWR1rRzQSrciK89Vmn9EwKrrtnoNFf",
+    "marketId": 51397014476158,
+    "strike": 59.79,
     "asset": "SOL/USD",
     "priceAtCreate": {
-      "price": 59.88,
+      "price": 59.79,
       "source": "kraken-fallback",
-      "at": "2026-12-07T18:56:18.786Z"
+      "at": "2026-12-08T17:38:57.403Z"
     },
-    "createdAt": "2026-12-07T18:56:18.786Z",
-    "endTs": 1796670196,
+    "createdAt": "2026-12-08T17:38:57.403Z",
+    "endTs": 1796751955,
     "durationSecs": 420,
-    "authority": "7PJYLBMER1Fgt2fLbuBgMA8dGpUL21EdzWpn59jk3xK9",
-    "resolver": "7PJYLBMER1Fgt2fLbuBgMA8dGpUL21EdzWpn59jk3xK9",
+    "authority": "DN7tCDa7Nb56ALykYF9DvoA22ub2nMd1WrNjdpGsK4py",
+    "resolver": "DN7tCDa7Nb56ALykYF9DvoA22ub2nMd1WrNjdpGsK4py",
     "authorityIsResolver": true,
     "bond": 50,
     "windowSecs": 600,
     "actors": {
-      "traderYes": "FE35dGjKTxpCz86aJSRypwzsh16EHyYMFeM8qrLKTmg4",
-      "traderNo": "GiWUgMMR276SiQqbXLGVXTWcUFfvxmcBeALQp4pHPQXz",
-      "proposer": "45ZrdXYHdkrff7YSXdDcmgASydgNiCoUmxQoqFgp4pZo",
-      "disputer": "GEeHhseK25A3j2xmufMs6FTXV1CJoEMfKMoRuz9uX16Z",
-      "escrow": "8JGZB2iizmGGvhfLbMBZNqq8a93NQV97U29zUcwJ74Vv"
+      "traderYes": "41fJaghjnoVU8yumz6zCsZ1b7sMqpfa7Z2zb1wt9N4wD",
+      "traderNo": "DnbDThZUHUBnv4Xyd2HVvbxQZT7eUWnik7KKuV2dEChg",
+      "proposer": "6g1fhDVmYyu96FX8eotNsg4oWZpKBq7rdtNwhw6rRvSh",
+      "disputer": "4zUAtcLQzG4PnUBmDXmFoUGAaAtV447gmrvkhCEqkATY",
+      "escrow": "6eghLYCk8quWDFLymBTRMjT4RxSZiC7fq6orRE91BuHX"
     },
     "steps": {
       "create": {
-        "sig": "22fdanwBNUeBbpstbpEzE6Vox5CgdoocMdGe33VcDDr8wtJBibkY3hW4XCtQVdDPKz93b9RRUbsyr4rLvncitPbM",
-        "at": "2026-12-07T18:56:18.786Z",
+        "sig": "iYpvZnjsDixtUq1QW7ErVTSz73k7CTTq3hUtgRRCnJceBnrad3StDeg4xWjvnE2fQ23Z91goyX1A4Siej8hy6yC",
+        "at": "2026-12-08T17:38:57.403Z",
         "seed": 100
       },
       "trades": [
         {
           "side": "yes",
-          "by": "FE35dGjKTxpCz86aJSRypwzsh16EHyYMFeM8qrLKTmg4",
-          "sig": "5yzCAhCLuQEwfft6cV93iFLSS4ipzZTmsDorqZ1CFqy5wKA5hKjM8GHfVPj5Db2vuUg7ZVDvDPrJn9JFuUEkytz",
-          "at": "2026-12-07T18:56:21.859Z",
+          "by": "41fJaghjnoVU8yumz6zCsZ1b7sMqpfa7Z2zb1wt9N4wD",
+          "sig": "2bkWzYHfww916ip9qBRx9FDHgk1qAfPEFtn5mmhRuYduHRSp5cAJSrHCdHQyidUH7EfLb3yHKXstzRbzGYbfpU5V",
+          "at": "2026-12-08T17:39:00.197Z",
           "amountIn": 10,
-          "tokens": 19.022307,
+          "tokens": 19.022311,
           "fee": 0.2
         },
         {
           "side": "no",
-          "by": "GiWUgMMR276SiQqbXLGVXTWcUFfvxmcBeALQp4pHPQXz",
-          "sig": "jmxTGVvFwdcqdhf4n87TMkgJfP4V8VmB5tFRvsbWKbQ2aPPadFcNMCsv4cs7fYRZ8RFPvxJxJuge9emdWzWGLwK",
-          "at": "2026-12-07T18:56:24.905Z",
+          "by": "DnbDThZUHUBnv4Xyd2HVvbxQZT7eUWnik7KKuV2dEChg",
+          "sig": "4pBLPChXjXL9bb613dWpVZvxTnSVXZbper4tXt6ad9xv2ucgX3HcDMg46dzpDTvmUxJKtwtTdFu2b4Y648J9UFVc",
+          "at": "2026-12-08T17:39:02.385Z",
           "amountIn": 10,
-          "tokens": 20.173224,
+          "tokens": 20.174008,
           "fee": 0.2
         }
       ],
       "expiryPrice": {
-        "price": 59.74,
+        "price": 59.65,
         "source": "kraken-fallback",
-        "publishTime": 1796670205,
-        "at": "2026-12-07T19:03:25.766Z",
+        "publishTime": 1796751990,
+        "at": "2026-12-08T17:46:30.803Z",
         "correctOutcome": "no",
         "wrongOutcome": "yes"
       },
       "proposal": {
-        "outcome": "no",
+        "outcome": "yes",
         "bond": 50,
-        "sig": "38YoxApQiEMhmoC7G8RNKoA5ZB977QKDH2gF8pyxTRX7Sv89DwyQCjcS5eVPVzacwzaJ7BKS95KJRsbff358UFnp",
-        "by": "45ZrdXYHdkrff7YSXdDcmgASydgNiCoUmxQoqFgp4pZo",
-        "at": "2026-12-07T19:03:28.888Z",
-        "agreesWithFeed": true,
+        "sig": "27gYxBsYZia5ZKUFKkcUfPhjvcGeaWmPgxi7UgLWHWRcqH7YSWyXoT2LsGory5Q5CwAbE8bmUW49dGDMqbyK4FzG",
+        "by": "6g1fhDVmYyu96FX8eotNsg4oWZpKBq7rdtNwhw6rRvSh",
+        "at": "2026-12-08T17:47:04.898Z",
+        "agreesWithFeed": false,
         "escrowBefore": 1000,
         "escrowAfter": 1050,
-        "windowClosesAt": "2026-12-07T19:13:28.888Z"
+        "windowClosesAt": "2026-12-08T17:57:04.898Z"
       },
-      "dispute": null,
+      "dispute": {
+        "bond": 50,
+        "sig": "5Bj32hQWeCxtZjTWxbjxaUDHNJ4yg8qXn6oCbzfUNn8i7Uk1aWnAnry8DgLKzN7rHeXG9p1ZT7UTgkNR5XgDoqsf",
+        "by": "4zUAtcLQzG4PnUBmDXmFoUGAaAtV447gmrvkhCEqkATY",
+        "at": "2026-12-08T17:47:08.464Z",
+        "escrowBefore": 1050,
+        "escrowAfter": 1100
+      },
       "ruling": {
         "outcome": "no",
-        "by": "7PJYLBMER1Fgt2fLbuBgMA8dGpUL21EdzWpn59jk3xK9",
-        "at": "2026-12-07T19:03:45.167Z",
+        "by": "DN7tCDa7Nb56ALykYF9DvoA22ub2nMd1WrNjdpGsK4py",
+        "at": "2026-12-08T17:47:09.104Z",
         "ruledBy": "Sentenza resolver (named admin)",
-        "proposalUpheld": true
+        "proposalUpheld": false
       },
       "resolve": {
-        "sig": "5qqeFvX57ZVSZP3Gv3fSuP2tURGAQNFkdbxbUUKEeHGkF9zVgywH5NVtSF6Z5y8Eze3yvJX5doXp4NVEc4poP9uj",
-        "at": "2026-12-07T19:03:47.950Z",
+        "sig": "5cJW9zwrwzi3A2oyqd6hUgR3TqKyAf3mDJupzSPsqqPeunjd7ZFGbEHLq25UJNxXvKMtrQGuywLABrSq9gnQoj3f",
+        "at": "2026-12-08T17:47:11.817Z",
         "outcome": "no"
       },
       "settlement": {
-        "sig": "5M2o5kvpq2mQwcuLcBSzRCnBdwNxFFnfkru8rP1Z4ViQ9keyYSpJshcP2rvuX5yxpkjJYiwrtwsLLxdSSKUwCKsx",
-        "at": "2026-12-07T19:03:50.371Z",
-        "amount": 50,
-        "to": "45ZrdXYHdkrff7YSXdDcmgASydgNiCoUmxQoqFgp4pZo",
-        "detail": "Undisputed: escrow returned the proposer's 50 mUSDC bond.",
-        "escrowBefore": 1050,
+        "sig": "kbVuwfwrrqEybe9uxUK8h9R8bxMufmHGmkr7CqsRdBLmmHYnJEdn4kLCzwx7WfokniRD5ZYc7kUtyxPfbB4jtwa",
+        "at": "2026-12-08T17:47:13.887Z",
+        "amount": 100,
+        "to": "4zUAtcLQzG4PnUBmDXmFoUGAaAtV447gmrvkhCEqkATY",
+        "detail": "Proposal overruled: escrow paid the disputer 100 mUSDC (own bond back + the proposer's bond forfeited).",
+        "escrowBefore": 1100,
         "escrowAfter": 1000
       },
       "claims": {
         "winner": {
-          "by": "GiWUgMMR276SiQqbXLGVXTWcUFfvxmcBeALQp4pHPQXz",
+          "by": "DnbDThZUHUBnv4Xyd2HVvbxQZT7eUWnik7KKuV2dEChg",
           "side": "no",
-          "tokensChecked": 20.173224,
-          "claimable": 20.173224,
-          "sig": "5dsWeWEJUrwBF3Kbu6N4ZBt9rG7Y3tbHyXKfuSZpeX8VLL5ojooSDP1P43Fpjh6p83Q4qru7KBXcjJHeVFGK9fwn",
-          "paid": 20.173224000000005,
-          "usdcBefore": 1000.692392,
-          "usdcAfter": 1020.865616,
-          "at": "2026-12-07T19:03:55.588Z"
+          "tokensChecked": 20.174008,
+          "claimable": 20.174008,
+          "sig": "m5mexft1NV8CNuM4xKLnuUURnzqpkVPEVd8hTbd2MKahSDEBzfJRSEkj2cPTyxpRXXujdn4WREWsDSLaC165QMD",
+          "paid": 20.174007999999958,
+          "usdcBefore": 1030.716774,
+          "usdcAfter": 1050.890782,
+          "at": "2026-12-08T17:47:16.689Z"
         },
         "loser": {
-          "by": "FE35dGjKTxpCz86aJSRypwzsh16EHyYMFeM8qrLKTmg4",
+          "by": "41fJaghjnoVU8yumz6zCsZ1b7sMqpfa7Z2zb1wt9N4wD",
           "side": "yes",
-          "tokensChecked": 19.022307,
+          "tokensChecked": 19.022311,
           "claimable": 0,
           "sig": null,
           "paid": 0,
           "skipped": true,
           "note": "Losing tokens pay 0. Claimable checked first and the pointless claim transaction was not sent (onchain it would succeed and pay nothing).",
-          "at": "2026-12-07T19:03:55.588Z"
+          "at": "2026-12-08T17:47:16.689Z"
         }
       }
     },
