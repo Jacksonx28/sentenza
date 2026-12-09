@@ -654,7 +654,7 @@
       var next;
       if (cs.status === "trading") next = "<strong>Trading ends " + fmtT(cs.endTs) + ".</strong> Strike " + fmtP(cs.strike) + ", set from the " + esc(sourceLabel(cs.priceAtCreate.source)) + " read at creation.";
       else if (s.proposal && !s.ruling) next = "<strong>" + (s.dispute ? "Disputed. " : "In its dispute window. ") + "</strong>Proposal on record: " + s.proposal.outcome.toUpperCase() + (s.expiryPrice ? ", against a print that settles " + s.expiryPrice.correctOutcome.toUpperCase() : "") + ", with " + fmtM(cs.bond) + " mUSDC bonded" + (s.dispute ? " on each side" : "") + ".";
-      else if (s.settlement) next = "<strong>Ruled " + s.resolve.outcome.toUpperCase() + ".</strong> " + esc(s.settlement.detail) + " Settled " + fmtT(s.settlement.at) + ".";
+      else if (s.settlement) next = "<strong>Ruled " + s.resolve.outcome.toUpperCase() + ".</strong> " + (s.expiryPrice ? "The print at expiry was " + fmtP(s.expiryPrice.price) + ", " + (s.expiryPrice.price > cs.strike ? "above" : "below") + " the " + fmtP(cs.strike) + " strike. " : "") + esc(s.settlement.detail) + " Settled " + fmtT(s.settlement.at) + ".";
       else if (cs.status === "awaiting-proposal") next = "<strong>Trading has ended.</strong> " + (s.expiryPrice ? "The print at expiry is " + fmtP(s.expiryPrice.price) + ", so the feed says " + s.expiryPrice.correctOutcome.toUpperCase() + ". " : "") + "Anyone can now propose the outcome with a " + fmtM(cs.bond) + " mUSDC bond.";
       else next = "<strong>Awaiting the next step.</strong> See the case file for the record so far.";
       return '<a class="drow" href="' + href + '" data-status="' + bucket + '">' +
@@ -671,6 +671,34 @@
     if (lede) lede.textContent = S.mode === "live"
       ? "Live from the resolver service: every market below was created through Sentenza and carries the Sentenza resolver as its resolution authority."
       : "Every completed case on file, recorded by the resolver service. Every market created through Sentenza carries the Sentenza resolver as its resolution authority.";
+  }
+
+  // ---------- index.html: court record counters (same math as the docket) ----------
+  function renderStats() {
+    var settled = S.cases.filter(function (cs) { return cs.status === "settled" || cs.status === "resolved"; });
+    var disputed = 0, overruled = 0, paid = 0;
+    settled.forEach(function (cs) {
+      var s = cs.steps;
+      if (s.dispute && s.ruling) {
+        disputed++;
+        if (!s.ruling.proposalUpheld) { overruled++; if (s.settlement) paid += s.settlement.amount || 0; }
+      }
+    });
+    var elS = document.querySelector('[data-stat="settled"]');
+    if (elS) elS.textContent = settled.length;
+    var elO = document.querySelector('[data-stat="overruled"]');
+    if (elO) elO.innerHTML = overruled + "<small> of " + disputed + "</small>";
+    var elP = document.querySelector('[data-stat="paid"]');
+    if (elP) elP.textContent = fmtM(paid);
+  }
+
+  // The home page leads with the most recent settled case, never with a
+  // case that is still open: the docket is the source of truth and the
+  // hero must not get ahead of it.
+  function pickHomeCase() {
+    var settled = S.cases.filter(function (x) { return x.status === "settled" || x.status === "resolved"; });
+    if (settled.length) return settled[settled.length - 1];
+    return pickCase();
   }
 
   // ---------- index.html: recent rulings (newest three settled cases) ----------
@@ -709,7 +737,7 @@
       var outcome = s.resolve ? s.resolve.outcome : (s.ruling ? s.ruling.outcome : null);
       var settledAt = s.settlement ? s.settlement.at : (s.resolve ? s.resolve.at : cs.createdAt);
       return '<a class="drow" href="case.html?case=' + cs.id + '">' +
-        '<div class="drow-top"><span class="drow-no">Case ' + cs.id + " · Settled " + fmtT(settledAt) + '</span>' +
+        '<div class="drow-top"><span class="drow-no">Case ' + cs.id + " · Strike " + fmtP(cs.strike) + " · Settled " + fmtT(settledAt) + '</span>' +
         '<span class="stamp stamp-settled"><i class="fa-solid fa-stamp" aria-hidden="true"></i> Settled</span></div>' +
         "<h3>" + esc(cs.question) + "</h3>" +
         '<p class="verdict-line"><i class="fa-solid fa-gavel" aria-hidden="true"></i><span>' +
@@ -1012,7 +1040,7 @@
     try {
       if (page === "markets.html") { renderMarkets(); return; }
       if (page === "create.html") { renderCreate(); return; }
-      if (page === "index.html") { var hcs = pickCase(); if (hcs) renderHome(hcs); renderRulings(); return; }
+      if (page === "index.html") { renderStats(); var hcs = pickHomeCase(); if (hcs) renderHome(hcs); renderRulings(); return; }
       if (page !== "market.html" && page !== "case.html") return;
       var cs = pickCase();
       if (!cs) return;
