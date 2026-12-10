@@ -214,7 +214,9 @@
       items.push({ t: s.dispute.at, h: "Disputed", p: "Wallet " + short(s.dispute.by) + " matched the bond with " + fmtM(s.dispute.bond) + " mUSDC. Both bonds are locked in escrow and resolution is blocked until the ruling. Bond tx " + sigLink(s.dispute.sig) });
     }
     if (s.ruling) {
-      items.push({ t: s.ruling.at, h: "Ruled " + s.ruling.outcome.toUpperCase(), p: "The named admin (the Sentenza resolver) ruled " + s.ruling.outcome.toUpperCase() + ". " + (s.ruling.proposalUpheld ? "The proposal stands." : "The proposal is overruled.") });
+      var rulingText = "The named admin (the Sentenza resolver) ruled " + s.ruling.outcome.toUpperCase() + ". " + (s.ruling.proposalUpheld ? "The proposal stands." : "The proposal is overruled.");
+      if (s.rulingCorrection) rulingText += " Correction on the record: the first ruling (" + s.rulingCorrection.originalOutcome.toUpperCase() + ", " + fmtT(s.rulingCorrection.originalAt) + ") contradicted the expiry print recorded on this case, so the named admin corrected it to " + s.ruling.outcome.toUpperCase() + " before the market was resolved. The original ruling is preserved in the case record.";
+      items.push({ t: s.ruling.at, h: "Ruled " + s.ruling.outcome.toUpperCase(), p: rulingText });
     }
     if (s.resolve) {
       items.push({ t: s.resolve.at, h: "Settled", p: "The market resolved to " + s.resolve.outcome.toUpperCase() + ". " + (s.settlement ? esc(s.settlement.detail) : "") + " Resolution tx " + sigLink(s.resolve.sig) + (s.settlement ? " · Bond payout " + sigLink(s.settlement.sig) : "") });
