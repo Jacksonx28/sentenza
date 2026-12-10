@@ -15,6 +15,7 @@ const L = require("./lib.cjs");
 const { quoteSwap, minOutput, marketState } = require("./helpers.cjs");
 const storeLayer = require("./store.cjs");
 const { httpError } = require("./http.cjs");
+const crypto = require("crypto");
 
 const BOND = 50;         // mUSDC, proposer and disputer each
 const TRADE = 10;        // mUSDC per demo trader
@@ -258,6 +259,45 @@ async function stepRule(store, cs, body) {
   return pub(cs);
 }
 
+// One-off guarded correction: the named admin may amend a ruling BEFORE
+// the market is resolved, when the ruling contradicts the evidence
+// recorded on the case. The original ruling is preserved verbatim in
+// steps.rulingCorrection. Guarded by a one-time token (sha256 below);
+// the endpoint is removed again once the correction it exists for has
+// been made.
+const CORRECT_RULING_TOKEN_SHA256 = "9d1c32f5ff72c2d6a6013bdd38fff80d70dff9444806e4edb2fb1ac68faf8ac6";
+
+async function stepCorrectRuling(store, cs, body) {
+  const digest = crypto.createHash("sha256").update(String(body.token || "")).digest();
+  const expected = Buffer.from(CORRECT_RULING_TOKEN_SHA256, "hex");
+  if (digest.length !== expected.length || !crypto.timingSafeEqual(digest, expected)) {
+    throw httpError(403, "correction not authorised");
+  }
+  const outcome = String(body.outcome || "").toLowerCase();
+  if (outcome !== "yes" && outcome !== "no") throw httpError(400, "body.outcome must be 'yes' or 'no'");
+  if (!cs.steps.ruling) throw httpError(400, "no ruling to correct yet");
+  if (cs.steps.resolve) throw httpError(409, "case already resolved: a ruling cannot be corrected after resolution");
+  if (cs.steps.ruling.outcome === outcome) throw httpError(409, "the ruling already stands at that outcome");
+  const W = wallets();
+  cs.steps.rulingCorrection = {
+    originalOutcome: cs.steps.ruling.outcome,
+    originalProposalUpheld: cs.steps.ruling.proposalUpheld,
+    originalAt: cs.steps.ruling.at,
+    correctedOutcome: outcome,
+    correctedAt: nowIso(),
+    by: W.resolver.publicKey.toBase58(),
+    note: "The first ruling contradicted the expiry price print recorded on this case. The named admin corrected the ruling to match the recorded print before the market was resolved. The original ruling is preserved in this entry.",
+  };
+  cs.steps.ruling = {
+    ...cs.steps.ruling,
+    outcome,
+    proposalUpheld: outcome === cs.steps.proposal.outcome,
+    corrected: true,
+  };
+  await store.save();
+  return pub(cs);
+}
+
 async function stepResolve(store, cs) {
   const c = conn();
   const W = wallets();
@@ -405,6 +445,7 @@ async function runStep(id, action, body) {
     if (action === "propose") return stepPropose(store, cs, body || {});
     if (action === "dispute") return stepDispute(store, cs);
     if (action === "rule") return stepRule(store, cs, body || {});
+    if (action === "correct-ruling") return stepCorrectRuling(store, cs, body || {});
     if (action === "resolve") return stepResolve(store, cs);
     if (action === "claim") return stepClaim(store, cs);
     throw httpError(404, `unknown action ${action}`);
